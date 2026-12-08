@@ -1257,6 +1257,7 @@
     }
 
     function recordStudentLogin(name, className) {
+      studentLogins = loadLS(LS_KEYS.STUDENT_LOGINS, []);
       const now = new Date().toLocaleString('vi-VN');
       const key = `${name.toLowerCase()}__${className.toLowerCase()}`;
       const existing = studentLogins.find(s => `${s.name.toLowerCase()}__${s.className.toLowerCase()}` === key);
@@ -1270,6 +1271,7 @@
     }
 
     function renderStudentLogins() {
+      studentLogins = loadLS(LS_KEYS.STUDENT_LOGINS, []);
       const box = document.getElementById('admin-student-monitor');
       if (!box || !currentUser || currentUser.role !== 'admin') return;
       box.classList.remove('hidden');
@@ -1744,6 +1746,7 @@
       clearStatsBtn.classList.toggle('hidden', !isAdmin);
       const monitorBox = document.getElementById('admin-student-monitor');
       if (monitorBox) monitorBox.classList.toggle('hidden', !isAdmin);
+      if (isAdmin) renderStudentLogins();
       renderCurriculum();
     }
 
@@ -1983,6 +1986,7 @@
       document.getElementById('game-grade-select').addEventListener('change', initTimelineGame);
 
       document.getElementById('filter-student-class').addEventListener('input', renderStudentLogins);
+      window.addEventListener('storage', (e) => { if (e.key === LS_KEYS.STUDENT_LOGINS) renderStudentLogins(); });
       document.getElementById('btn-clear-student-logins').addEventListener('click', () => {
         studentLogins = [];
         saveLS(LS_KEYS.STUDENT_LOGINS, studentLogins);
