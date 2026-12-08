@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Sử THPT – Kết Nối Tri Thức (10, 11, 12)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #fef3c7 0%, #f8f6f1 38%, #f5f5f4 100%);
+      color: #1c1917;
+    }
+    .kntt-header {
+      background: linear-gradient(125deg, #1e1b4b 0%, #7c2d12 58%, #b45309 100%);
+    }
+    .surface-card {
+      background-color: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
+    }
+    .topic-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -8px rgba(120, 53, 15, 0.16);
+      border-color: #d97706;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="kntt-header text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-300/40 flex items-center justify-center shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Lịch Sử THPT – Kết Nối Tri Thức</h1>
+          <p class="text-xs text-amber-100/85">Hệ thống Học tập, Soạn & Sửa đề, Trò chơi (Lớp 10 • 11 • 12)</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button id="tab-curriculum" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-stone-950 flex items-center gap-1.5 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span>Chương trình</span>
+        </button>
+        <button id="tab-composer" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="file-edit" class="w-4 h-4"></i><span>Soạn & Sửa đề</span>
+        </button>
+        <button id="tab-exam" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Thi thử</span>
+        </button>
+        <button id="tab-games" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i><span>Trò chơi</span>
+        </button>
+        <button id="tab-models" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="box" class="w-4 h-4"></i><span>Mô hình 3D</span>
+        </button>
+        <button id="tab-analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i><span>Thống kê</span>
+        </button>
+        <button id="btn-sound-toggle" title="Bật/Tắt âm thanh" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 transition">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. CURRICULUM EXPLORER -->
+    <section id="view-curriculum" class="space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button id="quick-go-models" class="text-left rounded-2xl p-4 bg-gradient-to-br from-stone-900 to-stone-800 text-white shadow-sm hover:shadow-md transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0"><i data-lucide="box" class="w-5 h-5 text-amber-300"></i></div>
+          <div><div class="text-xs text-amber-300 font-semibold">Trực quan 3D</div><div class="text-sm font-bold">19 Mô hình 3D</div></div>
+        </button>
+        <button id="quick-go-composer" class="text-left rounded-2xl p-4 bg-gradient-to-br from-amber-700 to-amber-800 text-white shadow-sm hover:shadow-md transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="file-edit" class="w-5 h-5 text-amber-100"></i></div>
+          <div><div class="text-xs text-amber-200 font-semibold">Giáo viên</div><div class="text-sm font-bold">Soạn & Sửa đề</div></div>
+        </button>
+        <button id="quick-go-exam" class="text-left rounded-2xl p-4 bg-gradient-to-br from-emerald-700 to-emerald-800 text-white shadow-sm hover:shadow-md transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-100"></i></div>
+          <div><div class="text-xs text-emerald-200 font-semibold">Học sinh</div><div class="text-sm font-bold">Thi thử chấm điểm</div></div>
+        </button>
+        <button id="quick-go-games" class="text-left rounded-2xl p-4 bg-gradient-to-br from-indigo-700 to-indigo-800 text-white shadow-sm hover:shadow-md transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="gamepad-2" class="w-5 h-5 text-indigo-100"></i></div>
+          <div><div class="text-xs text-indigo-200 font-semibold">Lớp học vui</div><div class="text-sm font-bold">Trò chơi tương tác</div></div>
+        </button>
+      </div>
+
+      <div class="surface-card rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Chương trình SGK Lịch sử – Kết nối tri thức với cuộc sống</h2>
+          <p class="text-sm text-stone-600 mt-0.5">Chọn khối lớp để xem đầy đủ các chủ đề, bài học và khởi tạo bài ôn tập hoặc đề kiểm tra.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="grade-pill px-4 py-2 rounded-xl text-sm font-bold bg-amber-700 text-white transition" data-grade="10">Lớp 10</button>
+          <button class="grade-pill px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-grade="11">Lớp 11</button>
+          <button class="grade-pill px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition" data-grade="12">Lớp 12</button>
+        </div>
+      </div>
+
+      <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 2. COMPOSER & EDITOR (SOẠN ĐỀ & SỬA ĐỀ) -->
+    <section id="view-composer" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Exam Composer / Saved Exams -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 id="exam-form-title" class="text-lg font-bold text-stone-900">Soạn đề thi mới</h2>
+              <button id="btn-new-exam-mode" class="hidden text-xs font-semibold text-amber-700 hover:underline">+ Tạo đề mới</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Tên đề thi</label>
+                <input id="exam-title-input" type="text" placeholder="VD: Kiểm tra giữa kì 1 – Lịch sử 10" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">Khối lớp</label>
+                  <select id="exam-grade-input" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+                    <option value="10">Lớp 10</option>
+                    <option value="11">Lớp 11</option>
+                    <option value="12">Lớp 12</option>
+                    <option value="ALL">Tổng hợp 10–12</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">Thời gian (phút)</label>
+                  <select id="exam-time-input" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+                    <option value="10">10 phút</option>
+                    <option value="15" selected>15 phút</option>
+                    <option value="30">30 phút</option>
+                    <option value="45">45 phút</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-xs text-stone-600">Đã chọn: <strong id="selected-q-count" class="text-amber-800">0</strong> câu hỏi</span>
+                <button id="btn-auto-pick" type="button" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 transition">Chọn ngẫu nhiên 10 câu</button>
+              </div>
+              <button id="btn-save-exam" class="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm transition">Lưu Đề Thi</button>
+            </div>
+          </div>
+
+          <!-- Saved Exams List -->
+          <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-stone-900">Danh sách Đề thi đã lưu</h3>
+            <div id="saved-exams-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Right: Question Bank with Edit/Add/Select -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-stone-900">Ngân hàng câu hỏi (Chọn để đưa vào đề / Sửa)</h2>
+              <p class="text-xs text-stone-600">Tích chọn câu hỏi bên trái để đưa vào đề đang soạn, hoặc bấm Sửa để chỉnh nội dung.</p>
+            </div>
+            <button id="btn-open-add-q-modal" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Thêm câu hỏi</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <select id="bank-filter-grade" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold bg-white">
+              <option value="ALL">Tất cả khối (10, 11, 12)</option>
+              <option value="10">Lớp 10</option>
+              <option value="11">Lớp 11</option>
+              <option value="12">Lớp 12</option>
+            </select>
+            <input id="bank-search-input" type="text" placeholder="Tìm theo từ khóa hoặc tên chủ đề..." class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-3 py-1.5 text-xs" />
+          </div>
+
+          <div id="composer-question-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXAM RUNNER (THI THỬ) -->
+    <section id="view-exam" class="hidden space-y-6">
+      <!-- Exam Selector -->
+      <div id="exam-lobby" class="surface-card rounded-2xl p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Phòng Thi Thử & Kiểm Tra Trực Tuyến</h2>
+          <p class="text-sm text-stone-600">Chọn đề thi giáo viên đã soạn hoặc làm nhanh bộ đề chuẩn theo từng khối lớp.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button class="quick-exam-btn p-4 rounded-xl border-2 border-stone-200 hover:border-amber-600 bg-amber-50/40 text-left transition" data-grade="10">
+            <span class="text-xs font-bold text-amber-800 uppercase">Lớp 10 • Kết nối tri thức</span>
+            <div class="text-base font-bold text-stone-900 mt-1">Đề ôn tập Lịch sử 10</div>
+            <p class="text-xs text-stone-600 mt-1">10 câu hỏi tổng hợp • 15 phút</p>
+          </button>
+          <button class="quick-exam-btn p-4 rounded-xl border-2 border-stone-200 hover:border-amber-600 bg-amber-50/40 text-left transition" data-grade="11">
+            <span class="text-xs font-bold text-amber-800 uppercase">Lớp 11 • Kết nối tri thức</span>
+            <div class="text-base font-bold text-stone-900 mt-1">Đề ôn tập Lịch sử 11</div>
+            <p class="text-xs text-stone-600 mt-1">10 câu hỏi tổng hợp • 15 phút</p>
+          </button>
+          <button class="quick-exam-btn p-4 rounded-xl border-2 border-stone-200 hover:border-amber-600 bg-amber-50/40 text-left transition" data-grade="12">
+            <span class="text-xs font-bold text-amber-800 uppercase">Lớp 12 • Kết nối tri thức</span>
+            <div class="text-base font-bold text-stone-900 mt-1">Đề ôn tập Lịch sử 12</div>
+            <p class="text-xs text-stone-600 mt-1">10 câu hỏi tổng hợp • 15 phút</p>
+          </button>
+        </div>
+        <div id="exam-saved-picker" class="space-y-2"></div>
+      </div>
+
+      <!-- Active Exam Screen -->
+      <div id="exam-active" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 surface-card rounded-2xl p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+            <div>
+              <h3 id="active-exam-name" class="font-bold text-stone-900 text-base"></h3>
+              <p id="active-exam-q-meta" class="text-xs text-stone-500"></p>
+            </div>
+            <div class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-sm flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+              <span id="exam-timer">15:00</span>
+            </div>
+          </div>
+
+          <div id="exam-q-text" class="text-base sm:text-lg font-bold text-stone-900 leading-snug"></div>
+          <div id="exam-options" class="space-y-2.5"></div>
+          <div id="exam-review-exp" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-sm text-stone-800"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button id="btn-exam-prev" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-50">Câu trước</button>
+            <button id="btn-exam-next" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">Câu tiếp</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 surface-card rounded-2xl p-5 shadow-sm space-y-4 h-fit">
+          <h4 class="text-sm font-bold text-stone-900">Bảng câu hỏi</h4>
+          <div id="exam-nav-grid" class="grid grid-cols-5 gap-2"></div>
+          <button id="btn-submit-exam" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition">Nộp bài & Chấm điểm</button>
+          <button id="btn-exit-exam" class="w-full py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-medium transition">Quay lại chọn đề</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CLASSROOM GAMES HUB -->
+    <section id="view-games" class="hidden space-y-6">
+      <div class="surface-card rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Trò chơi Lịch sử Tương tác trên lớp</h2>
+          <p class="text-sm text-stone-600">Chọn khối lớp và thể loại trò chơi để tổ chức hoạt động khởi động hoặc củng cố bài học.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="game-grade-select" class="rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold bg-white">
+            <option value="10">Khối 10</option>
+            <option value="11">Khối 11</option>
+            <option value="12">Khối 12</option>
+          </select>
+          <button id="btn-mode-battle" class="px-4 py-2 rounded-xl bg-amber-700 text-white text-sm font-semibold">Đấu trường Tổ</button>
+          <button id="btn-mode-timeline" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-800 text-sm font-semibold hover:bg-stone-200">Nối Mốc Lịch Sử</button>
+        </div>
+      </div>
+
+      <!-- Game 1: Team Battle -->
+      <div id="game-battle-panel" class="surface-card rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-stone-700">Số tổ:</label>
+            <select id="battle-team-count" class="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-semibold bg-white">
+              <option value="2">2 Tổ</option>
+              <option value="3">3 Tổ</option>
+              <option value="4" selected>4 Tổ</option>
+            </select>
+          </div>
+          <button id="btn-start-battle" class="px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold">Bắt đầu ván mới</button>
+        </div>
+
+        <div id="battle-teams-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="battle-stage" class="rounded-xl border border-stone-200 bg-stone-50 p-5 space-y-4">
+          <p class="text-sm text-stone-600">Bấm <strong>Bắt đầu ván mới</strong> để khởi động Đấu trường Tổ theo khối lớp đã chọn.</p>
+        </div>
+      </div>
+
+      <!-- Game 2: Timeline Match -->
+      <div id="game-timeline-panel" class="hidden surface-card rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-stone-900">Nối Mốc Thời Gian – Sự Kiện</h3>
+            <p class="text-xs text-stone-600">Chọn 1 mốc năm bên trái, sau đó chọn sự kiện tương ứng bên phải.</p>
+          </div>
+          <button id="btn-reset-timeline" class="px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-semibold">Làm mới bảng nối</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="tl-years" class="space-y-2"></div>
+          <div id="tl-events" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4B. 3D MODELS HUB (LỚP 10, 11, 12) -->
+    <section id="view-models" class="hidden space-y-5">
+      <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-stone-900">Mô hình 3D Minh họa Lịch sử (Lớp 10 • 11 • 12)</h2>
+          <p class="text-xs sm:text-sm text-stone-600">Kéo để xoay 360°, cuộn để thu phóng, bấm các bước diễn biến để trình chiếu trực quan trên lớp.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="model-grade-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white transition" data-model="10">Lớp 10 (7 mô hình)</button>
+          <button class="model-grade-btn px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition" data-model="11">Lớp 11 (6 mô hình)</button>
+          <button class="model-grade-btn px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition" data-model="12">Lớp 12 (6 mô hình)</button>
+          <select id="m3d-topic-select" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900 max-w-xs"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 relative rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 min-h-[420px] lg:min-h-[520px]" style="touch-action:none;">
+          <div id="models-three-container" class="w-full h-full min-h-[420px] lg:min-h-[520px]"></div>
+          <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+            <button id="m3d-cam-overview" class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 text-amber-100 text-[11px] font-medium border border-amber-500/30 hover:bg-amber-800/70 transition">Toàn cảnh</button>
+            <button id="m3d-cam-top" class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 text-amber-100 text-[11px] font-medium border border-amber-500/30 hover:bg-amber-800/70 transition">Từ trên cao</button>
+            <button id="m3d-toggle-spin" class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 text-amber-300 text-[11px] font-medium border border-amber-500/30 hover:bg-amber-800/70 transition">Tự xoay</button>
+          </div>
+          <div id="m3d-legend" class="absolute bottom-3 left-3 bg-stone-950/85 text-stone-200 rounded-xl p-2.5 text-[11px] border border-stone-700 space-y-1 z-10 hidden sm:block"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-stone-950 text-stone-100 rounded-2xl p-5 border border-stone-800 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div>
+              <span id="m3d-badge" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Lớp 10 • Kết nối tri thức</span>
+              <h3 id="m3d-title" class="text-lg font-bold text-white mt-0.5"></h3>
+            </div>
+            <div id="m3d-steps-wrap" class="flex flex-wrap gap-1.5"></div>
+            <div class="rounded-xl bg-stone-900 border border-stone-800 p-4 space-y-2.5">
+              <div id="m3d-step-name" class="text-sm font-bold text-amber-300"></div>
+              <p id="m3d-step-desc" class="text-xs sm:text-sm text-stone-300 leading-relaxed"></p>
+              <div class="pt-2 border-t border-stone-800">
+                <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Gợi ý giảng dạy:</span>
+                <p id="m3d-step-tip" class="text-xs text-stone-200 mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+          <button id="m3d-autoplay" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4"></i><span>Diễn họa tự động các bước</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ANALYTICS -->
+    <section id="view-analytics" class="hidden space-y-6">
+      <div class="surface-card rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900">Thống kê kết quả học tập & Thi thử</h2>
+            <p class="text-sm text-stone-600">Tổng hợp điểm số các bài thi đã nộp trên thiết bị này.</p>
+          </div>
+          <button id="btn-clear-stats" class="px-3.5 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50">Xóa lịch sử thi</button>
+        </div>
+        <div class="relative h-72">
+          <canvas id="analyticsChart"></canvas>
+        </div>
+        <div id="history-table-wrap" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Add / Edit Question -->
+  <div id="modal-q-editor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-q-editor" class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="q-modal-title" class="text-base font-bold text-stone-900">Thêm / Sửa câu hỏi</h3>
+        <button type="button" id="btn-close-q-modal" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="edit-q-id" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Khối lớp</label>
+          <select id="edit-q-grade" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <option value="10">Lớp 10</option>
+            <option value="11">Lớp 11</option>
+            <option value="12">Lớp 12</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Mức độ</label>
+          <select id="edit-q-level" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <option value="Nhận biết">Nhận biết</option>
+            <option value="Thông hiểu">Thông hiểu</option>
+            <option value="Vận dụng">Vận dụng</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-700 mb-1">Chủ đề / Bài học</label>
+        <input id="edit-q-topic" type="text" required placeholder="VD: Chủ đề 6 – Văn minh Văn Lang – Âu Lạc" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-700 mb-1">Nội dung câu hỏi</label>
+        <textarea id="edit-q-text" rows="2" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></textarea>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="edit-q-opt0" type="text" required placeholder="Đáp án A" class="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+        <input id="edit-q-opt1" type="text" required placeholder="Đáp án B" class="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+        <input id="edit-q-opt2" type="text" required placeholder="Đáp án C" class="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+        <input id="edit-q-opt3" type="text" required placeholder="Đáp án D" class="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Đáp án đúng</label>
+          <select id="edit-q-correct" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Giải thích đáp án</label>
+          <input id="edit-q-exp" type="text" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-q-modal" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-medium">Hủy</button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold">Lưu câu hỏi</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Print / Export Exam Text -->
+  <div id="modal-export-exam" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl border border-stone-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-stone-900">Xem trước & Sao chép Đề thi (Word / In ấn)</h3>
+        <button id="btn-close-export" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <textarea id="export-exam-textarea" readonly rows="14" class="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs font-mono leading-relaxed"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-copy-exam-text" class="px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold">Sao chép toàn bộ đề</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Grounded Curriculum (SGK Kết nối tri thức với cuộc sống) ---
+    const CURRICULUM = {
+      '10': [
+        { title: 'Chủ đề 1: Lịch sử và sử học', lessons: ['Bài 1: Hiện thực lịch sử và nhận thức lịch sử', 'Bài 2: Tri thức lịch sử và cuộc sống'], focus: 'Phân biệt hiện thực lịch sử (khách quan) và nhận thức lịch sử; vai trò học tập lịch sử suốt đời.' },
+        { title: 'Chủ đề 2: Vai trò của sử học', lessons: ['Bài 3: Sử học với các lĩnh vực khoa học', 'Bài 4: Sử học với một số lĩnh vực, ngành nghề hiện đại'], focus: 'Mối quan hệ liên ngành của sử học với bảo tồn di sản, công nghiệp văn hóa và du lịch.' },
+        { title: 'Chủ đề 3: Một số nền văn minh thế giới thời kì cổ - trung đại', lessons: ['Bài 5: Khái niệm văn minh. Một số nền văn minh phương Đông', 'Bài 6: Một số nền văn minh phương Tây'], focus: 'Thành tựu văn minh Ai Cập, Lưỡng Hà, Ấn Độ, Trung Hoa và Hy Lạp – La Mã cổ đại.' },
+        { title: 'Chủ đề 4: Cuộc cách mạng công nghiệp trong lịch sử thế giới', lessons: ['Bài 7: Các cuộc cách mạng công nghiệp thời kì cận đại', 'Bài 8: Các cuộc cách mạng công nghiệp thời kì hiện đại'], focus: 'Từ máy hơi nước, điện khí hóa đến công nghệ thông tin và Cách mạng công nghiệp 4.0.' },
+        { title: 'Chủ đề 5: Văn minh Đông Nam Á', lessons: ['Bài 9: Cơ sở hình thành văn minh Đông Nam Á', 'Bài 10: Hành trình phát triển và thành tựu văn minh Đông Nam Á'], focus: 'Nền tảng nông nghiệp lúa nước, giao lưu văn hóa Ấn Độ – Trung Hoa và bản sắc khu vực.' },
+        { title: 'Chủ đề 6: Một số nền văn minh trên đất nước Việt Nam (trước năm 1858)', lessons: ['Bài 11: Một số nền văn minh cổ trên đất nước Việt Nam', 'Bài 12: Văn minh Đại Việt'], focus: 'Văn minh Văn Lang – Âu Lạc, Chăm-pa, Phù Nam và sự phát triển rực rỡ của văn minh Đại Việt.' },
+        { title: 'Chủ đề 7: Cộng đồng các dân tộc Việt Nam', lessons: ['Bài 13: Đời sống vật chất và tinh thần của cộng đồng các dân tộc VN', 'Bài 14: Khối đại đoàn kết dân tộc trong lịch sử Việt Nam'], focus: 'Đa dạng bản sắc 54 dân tộc và truyền thống đại đoàn kết dựng nước, giữ nước.' }
+      ],
+      '11': [
+        { title: 'Chủ đề 1: Cách mạng tư sản và sự phát triển của chủ nghĩa tư bản', lessons: ['Bài 1: Một số vấn đề chung về cách mạng tư sản', 'Bài 2: Sự xác lập và phát triển của chủ nghĩa tư bản'], focus: 'Tiền đề kinh tế – xã hội, động lực cách mạng tư sản và chuyển biến từ tự do cạnh tranh sang độc quyền.' },
+        { title: 'Chủ đề 2: Chủ nghĩa xã hội từ năm 1917 đến nay', lessons: ['Bài 3: Sự hình thành Liên bang Cộng hòa XHCN Xô Viết', 'Bài 4: Sự phát triển của CNXH từ sau CTTG II đến nay'], focus: 'Cách mạng tháng Mười Nga, sự ra đời Liên Xô (1922) và công cuộc cải cách, mở cửa ở các nước XHCN.' },
+        { title: 'Chủ đề 3: Quá trình giành độc lập dân tộc của các quốc gia Đông Nam Á', lessons: ['Bài 5: Quá trình xâm lược và cai trị của chủ nghĩa thực dân ở ĐNA', 'Bài 6: Hành trình đi đến độc lập dân tộc ở Đông Nam Á'], focus: 'Phong trào đấu tranh giải phóng dân tộc và quá trình tái thiết, phát triển kinh tế – xã hội.' },
+        { title: 'Chủ đề 4: Chiến tranh bảo vệ Tổ quốc và chiến tranh giải phóng dân tộc ở VN', lessons: ['Bài 7: Khái quát về chiến tranh bảo vệ Tổ quốc trong lịch sử VN', 'Bài 8: Một số cuộc khởi nghĩa và chiến tranh giải phóng'], focus: 'Nghệ thuật quân sự, truyền thống yêu nước từ thời Hai Bà Trưng, Lý Thường Kiệt, Trần Hưng Đạo, Lê Lợi đến Quang Trung.' },
+        { title: 'Chủ đề 5: Một số cuộc cải cách lớn trong lịch sử Việt Nam', lessons: ['Bài 9: Cải cách của Hồ Quý Ly và Triều Hồ', 'Bài 10: Cải cách của Lê Thánh Tông', 'Bài 11: Cải cách của Minh Mạng'], focus: 'Nội dung cải cách hành chính, kinh tế, văn hóa – giáo dục và bài học trị quốc.' },
+        { title: 'Chủ đề 6: Lịch sử bảo vệ chủ quyền, các quyền và lợi ích hợp pháp của VN ở Biển Đông', lessons: ['Bài 12: Vị trí và tầm quan trọng của Biển Đông', 'Bài 13: Việt Nam và Biển Đông'], focus: 'Chứng cứ lịch sử – pháp lý khẳng định chủ quyền đối với Hoàng Sa, Trường Sa và chính sách giải quyết hòa bình.' }
+      ],
+      '12': [
+        { title: 'Chủ đề 1: Thế giới trong và sau Chiến tranh lạnh', lessons: ['Bài 1: Liên hợp quốc', 'Bài 2: Trật tự thế giới trong Chiến tranh lạnh', 'Bài 3: Trật tự thế giới sau Chiến tranh lạnh'], focus: 'Vai trò Liên hợp quốc, Trật tự hai cực I-an-ta và xu thế đa cực sau 1991.' },
+        { title: 'Chủ đề 2: ASEAN: Những chặng đường lịch sử', lessons: ['Bài 4: Sự ra đời và phát triển của ASEAN', 'Bài 5: Cộng đồng ASEAN: Từ ý tưởng đến hiện thực'], focus: 'Quá trình mở rộng từ ASEAN 5 lên ASEAN 10 và 3 trụ cột Cộng đồng ASEAN.' },
+        { title: 'Chủ đề 3: Cách mạng tháng Tám 1945 & các cuộc chiến tranh bảo vệ Tổ quốc', lessons: ['Bài 6: Cách mạng tháng Tám năm 1945', 'Bài 7: Kháng chiến chống Pháp (1945–1954)', 'Bài 8: Kháng chiến chống Mỹ (1954–1975)', 'Bài 9: Đấu tranh bảo vệ Tổ quốc từ sau 4/1975 đến nay'], focus: 'Thắng lợi vĩ đại của dân tộc Việt Nam từ 1945 đến 1975 và bảo vệ biên giới Tây Nam, phía Bắc, biển đảo.' },
+        { title: 'Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay', lessons: ['Bài 10: Khái quát về công cuộc Đổi mới từ năm 1986 đến nay', 'Bài 11: Thành tựu cơ bản và bài học của công cuộc Đổi mới'], focus: 'Đổi mới toàn diện, đồng bộ từ Đại hội VI (1986) và vị thế Việt Nam hiện nay.' },
+        { title: 'Chủ đề 5: Lịch sử đối ngoại của Việt Nam thời cận - hiện đại', lessons: ['Bài 12: Đối ngoại trong đấu tranh giành độc lập', 'Bài 13: Đối ngoại trong kháng chiến chống Pháp và Mỹ', 'Bài 14: Đối ngoại của Việt Nam từ năm 1975 đến nay'], focus: 'Ngoại giao cây tre, hội nhập quốc tế sâu rộng và giữ vững độc lập tự chủ.' },
+        { title: 'Chủ đề 6: Hồ Chí Minh trong lịch sử Việt Nam', lessons: ['Bài 15: Khái quát cuộc đời và sự nghiệp', 'Bài 16: Hồ Chí Minh – Anh hùng giải phóng dân tộc', 'Bài 17: Dấu ấn Hồ Chí Minh trong lòng nhân dân thế giới và VN'], focus: 'Tư tưởng, đạo đức, phong cách Hồ Chí Minh và sự tôn vinh của UNESCO.' }
+      ]
+    };
+
+    // --- Default Question Bank (30 Grounded Questions across Grades 10, 11, 12) ---
+    const DEFAULT_QUESTIONS = [
+      // LỚP 10 (10 câu)
+      { id: 'ls10_1', grade: '10', level: 'Nhận biết', topic: 'Chủ đề 1: Lịch sử và sử học', text: 'Điểm khác biệt cốt lõi giữa "hiện thực lịch sử" và "nhận thức lịch sử" là gì?', options: ['Hiện thực lịch sử mang tính khách quan, duy nhất; nhận thức lịch sử có tính chủ quan và có thể thay đổi', 'Hiện thực lịch sử do nhà sử học viết ra; nhận thức lịch sử là sự kiện tự nhiên', 'Hai khái niệm này hoàn toàn đồng nhất với nhau', 'Nhận thức lịch sử luôn xảy ra trước hiện thực lịch sử'], correct: 0, explanation: 'Hiện thực lịch sử là những gì đã diễn ra trong quá khứ một cách khách quan, không thể thay đổi; còn nhận thức lịch sử phụ thuộc vào tư liệu và góc nhìn của người nghiên cứu.' },
+      { id: 'ls10_2', grade: '10', level: 'Thông hiểu', topic: 'Chủ đề 2: Vai trò của sử học', text: 'Tri thức lịch sử đóng vai trò như thế nào đối với sự phát triển của ngành du lịch và công nghiệp văn hóa?', options: ['Chỉ dùng để viết sách giáo khoa, không liên quan đến kinh tế', 'Cung cấp chất liệu xác thực để phục dựng di sản, xây dựng sản phẩm du lịch văn hóa bền vững', 'Thay thế hoàn toàn vai trò của công nghệ thông tin', 'Hạn chế sự giao lưu văn hóa giữa các vùng miền'], correct: 1, explanation: 'Sử học cung cấp thông tin khoa học để bảo tồn, phát huy giá trị di sản và tạo nên sức hấp dẫn cho du lịch văn hóa.' },
+      { id: 'ls10_3', grade: '10', level: 'Nhận biết', topic: 'Chủ đề 3: Văn minh thế giới', text: 'Thành tựu chữ viết của người Ai Cập cổ đại được gọi là gì và thường viết trên chất liệu nào?', options: ['Chữ hình nêm trên đất sét', 'Chữ tượng hình trên giấy Pa-pi-rút', 'Chữ Giáp cốt trên mai rùa', 'Chữ La-tinh trên da cừu'], correct: 1, explanation: 'Người Ai Cập cổ đại sáng tạo chữ tượng hình và viết lên giấy làm từ thân cây Pa-pi-rút.' },
+      { id: 'ls10_4', grade: '10', level: 'Nhận biết', topic: 'Chủ đề 3: Văn minh thế giới', text: 'Hai bộ sử thi nổi tiếng của văn minh Hy Lạp cổ đại gắn với tên tuổi của Hô-me là gì?', options: ['Ma-ha-bha-ra-ta và Ra-ma-y-a-na', 'I-li-át và Ô-đi-xê', 'Sử ký Tư Mã Thiên và Xuân Thu', 'Thần thoại Bắc Âu và Đôn Ki-hô-tê'], correct: 1, explanation: 'I-li-át và Ô-đi-xê là hai bộ sử thi kiệt xuất của văn học Hy Lạp cổ đại.' },
+      { id: 'ls10_5', grade: '10', level: 'Thông hiểu', topic: 'Chủ đề 4: Cách mạng công nghiệp', text: 'Phát minh nào đánh dấu bước chuyển mình căn bản từ lao động thủ công sang lao động bằng máy móc trong Cách mạng công nghiệp lần thứ nhất?', options: ['Động cơ đốt trong', 'Máy hơi nước của Giêm Oát', 'Bóng đèn điện của Ê-đi-xơn', 'Mạng Internet toàn cầu'], correct: 1, explanation: 'Máy hơi nước do Giêm Oát cải tiến (1784) là động lực cốt lõi của Cách mạng công nghiệp lần thứ nhất.' },
+      { id: 'ls10_6', grade: '10', level: 'Nhận biết', topic: 'Chủ đề 5: Văn minh Đông Nam Á', text: 'Cơ sở kinh tế chủ yếu tạo nên nét tương đồng sâu sắc giữa các quốc gia Đông Nam Á thời cổ – trung đại là gì?', options: ['Nền nông nghiệp trồng lúa nước', 'Kinh tế du mục trên thảo nguyên', 'Khai thác dầu khí và luyện thép', 'Thương mại xuyên Đại Tây Dương'], correct: 0, explanation: 'Điều kiện khí hậu nhiệt đới gió mùa và hệ thống sông lớn đã hình thành nền văn minh nông nghiệp lúa nước đặc trưng của Đông Nam Á.' },
+      { id: 'ls10_7', grade: '10', level: 'Thông hiểu', topic: 'Chủ đề 6: Văn minh trên đất nước VN', text: 'Nền văn minh Văn Lang – Âu Lạc được hình thành trên cơ sở của nền văn hóa khảo cổ nào?', options: ['Văn hóa Sa Huỳnh', 'Văn hóa Óc Eo', 'Văn hóa Đông Sơn', 'Văn hóa Sơn Vi'], correct: 2, explanation: 'Văn minh Văn Lang – Âu Lạc phát triển rực rỡ gắn liền với văn hóa Đông Sơn ở Bắc Bộ và Bắc Trung Bộ.' },
+      { id: 'ls10_8', grade: '10', level: 'Vận dụng', topic: 'Chủ đề 6: Văn minh trên đất nước VN', text: 'Cấu trúc 3 vòng thành kết hợp hào nước thông sông Hoàng của Thành Cổ Loa thể hiện rõ nhất điều gì về cư dân Âu Lạc?', options: ['Trình độ tổ chức quân sự và khả năng tận dụng địa hình tự nhiên vượt trội', 'Sự phụ thuộc hoàn toàn vào kỹ thuật xây thành của phương Tây', 'Chỉ dùng để làm nơi buôn bán trao đổi hàng hóa', 'Thiếu nguồn lao động nên chỉ đắp được một bức tường nhỏ'], correct: 0, explanation: 'Thành Cổ Loa là công trình quân sự độc đáo, kết hợp thủy – bộ liên hoàn nhờ kỹ thuật đào đất khoét hào và bố trí cửa thành lệch trục.' },
+      { id: 'ls10_9', grade: '10', level: 'Nhận biết', topic: 'Chủ đề 6: Văn minh trên đất nước VN', text: 'Bộ luật thành văn tiêu biểu được ban hành dưới thời Lê sơ (thế kỉ XV) trong văn minh Đại Việt là gì?', options: ['Hình thư', 'Quốc triều hình luật (Luật Hồng Đức)', 'Hoàng Việt luật lệ (Luật Gia Long)', 'Luật 12 bảng'], correct: 1, explanation: 'Quốc triều hình luật (Luật Hồng Đức) là đỉnh cao pháp luật của văn minh Đại Việt dưới triều Lê sơ.' },
+      { id: 'ls10_10', grade: '10', level: 'Thông hiểu', topic: 'Chủ đề 7: Cộng đồng các dân tộc VN', text: 'Truyền thuyết "Con Rồng cháu Tiên" phản ánh giá trị cốt lõi nào trong lịch sử cộng đồng các dân tộc Việt Nam?', options: ['Tinh thần chia rẽ vùng miền', 'Ý thức về chung một nguồn cội và khối đại đoàn kết dân tộc', 'Sự phân biệt đẳng cấp khắc nghiệt', 'Nguồn gốc du mục từ phương Bắc'], correct: 1, explanation: 'Truyền thuyết bọc trăm trứng khẳng định các dân tộc trên đất nước Việt Nam đều có chung nguồn cội, tạo nên sức mạnh đại đoàn kết.' },
+
+      // LỚP 11 (10 câu)
+      { id: 'ls11_1', grade: '11', level: 'Nhận biết', topic: 'Chủ đề 1: Cách mạng tư sản', text: 'Cuộc Cách mạng tư sản nào được đánh giá là cuộc cách mạng tư sản triệt để nhất thời cận đại?', options: ['Cách mạng tư sản Anh (1642–1688)', 'Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ', 'Cách mạng tư sản Pháp (1789)', 'Cải cách nông nô ở Nga (1861)'], correct: 2, explanation: 'Cách mạng tư sản Pháp 1789 đã lật đổ chế độ phong kiến chuyên chế, giải quyết vấn đề ruộng đất cho nông dân và mở đường cho CNTB phát triển mạnh mẽ.' },
+      { id: 'ls11_2', grade: '11', level: 'Thông hiểu', topic: 'Chủ đề 1: Sự phát triển của CNTB', text: 'Cuối thế kỉ XIX – đầu thế kỉ XX, chủ nghĩa tư bản chuyển từ giai đoạn tự do cạnh tranh sang giai đoạn nào?', options: ['Chủ nghĩa tư bản độc quyền (Chủ nghĩa đế quốc)', 'Chủ nghĩa xã hội không tưởng', 'Kinh tế phong kiến phân quyền', 'Chủ nghĩa trọng thương'], correct: 0, explanation: 'Sự tập trung sản xuất và tư bản dẫn tới sự hình thành các tổ chức độc quyền (Cácten, Xanhđica, Tơrớt).' },
+      { id: 'ls11_3', grade: '11', level: 'Nhận biết', topic: 'Chủ đề 2: Chủ nghĩa xã hội', text: 'Liên bang Cộng hòa xã hội chủ nghĩa Xô Viết (Liên Xô) chính thức được thành lập vào năm nào?', options: ['Năm 1917', 'Năm 1922', 'Năm 1945', 'Năm 1991'], correct: 1, explanation: 'Tháng 12/1922, Đại hội lần thứ nhất các Xô viết toàn Liên bang đã thông qua Tuyên ngôn thành lập Liên Xô.' },
+      { id: 'ls11_4', grade: '11', level: 'Thông hiểu', topic: 'Chủ đề 2: Chủ nghĩa xã hội', text: 'Công cuộc cải cách – mở cửa ở Trung Quốc bắt đầu từ năm 1978 gắn liền với đường lối nào?', options: ['Lấy phát triển kinh tế làm trung tâm, xây dựng CNXH đặc sắc Trung Quốc', 'Thực hiện chính sách cộng sản thời chiến', 'Đóng cửa hoàn toàn với thị trường thế giới', 'Xóa bỏ mọi thành phần kinh tế tư nhân'], correct: 0, explanation: 'Từ Hội nghị Trung ương 3 khóa XI (12/1978), Trung Quốc chuyển trọng tâm sang hiện đại hóa kinh tế và mở cửa.' },
+      { id: 'ls11_5', grade: '11', level: 'Nhận biết', topic: 'Chủ đề 3: Độc lập dân tộc ở ĐNA', text: 'Quốc gia nào ở Đông Nam Á đã giữ được nền độc lập tương đối trước làn sóng xâm lược của thực dân phương Tây nhờ cải cách của vua Ra-ma V?', options: ['Miến Điện', 'Xiêm (Thái Lan)', 'Phi-líp-pin', 'In-đô-nê-xi-a'], correct: 1, explanation: 'Nhờ chính sách cải cách toàn diện và ngoại giao khôn khéo của vua Ra-ma IV và Ra-ma V, Xiêm giữ được độc lập.' },
+      { id: 'ls11_6', grade: '11', level: 'Thông hiểu', topic: 'Chủ đề 4: Chiến tranh bảo vệ Tổ quốc', text: 'Trận quyết chiến chiến lược nào năm 1288 đã kết thúc thắng lợi cuộc kháng chiến chống quân Nguyên lần thứ ba của nhà Trần?', options: ['Trận Như Nguyệt', 'Trận Chi Lăng – Xương Giang', 'Trận Bạch Đằng', 'Trận Rạch Gầm – Xoài Mút'], correct: 2, explanation: 'Năm 1288, Trần Hưng Đạo chỉ huy quân dân nhà Trần lập trận địa cọc trên sông Bạch Đằng, đánh tan thủy quân Nguyên.' },
+      { id: 'ls11_7', grade: '11', level: 'Nhận biết', topic: 'Chủ đề 4: Chiến tranh giải phóng dân tộc', text: 'Cuộc khởi nghĩa Lam Sơn (1418–1427) do ai lãnh đạo đã lật đổ ách đô hộ của nhà Minh?', options: ['Nguyễn Trãi', 'Lê Lợi', 'Quang Trung', 'Lý Thường Kiệt'], correct: 1, explanation: 'Lê Lợi cùng bộ tham mưu (trong đó có Nguyễn Trãi) đã lãnh đạo khởi nghĩa Lam Sơn giành thắng lợi hoàn toàn năm 1427.' },
+      { id: 'ls11_8', grade: '11', level: 'Thông hiểu', topic: 'Chủ đề 5: Các cuộc cải cách lớn', text: 'Trong cuộc cải cách cuối thế kỉ XIV – đầu XV, Hồ Quý Ly đã thực hiện chính sách tiền tệ táo bạo nào?', options: ['Phát hành tiền giấy "Thông bảo hội sao"', 'Đúc tiền vàng ròng lưu hành toàn quốc', 'Bãi bỏ hoàn toàn tiền tệ để quay về đổi vật lấy vật', 'Sử dụng đồng bảng Anh trong giao thương'], correct: 0, explanation: 'Hồ Quý Ly cho phát hành tiền giấy Thông bảo hội sao (1396) để thay thế tiền đồng, tập trung nguồn đồng cho quốc phòng.' },
+      { id: 'ls11_9', grade: '11', level: 'Nhận biết', topic: 'Chủ đề 5: Các cuộc cải cách lớn', text: 'Cuộc cải cách hành chính của vua Lê Thánh Tông (thế kỉ XV) đã chia cả nước thành bao nhiêu đạo thừa tuyên?', options: ['12 đạo (sau thêm 1 là 13 đạo)', '15 bộ', '30 tỉnh và 1 phủ Thừa Thiên', '24 lộ'], correct: 0, explanation: 'Lê Thánh Tông chia cả nước thành 12 đạo thừa tuyên (năm 1471 thêm đạo Quảng Nam thành 13 đạo), tăng cường tính thống nhất trung ương.' },
+      { id: 'ls11_10', grade: '11', level: 'Vận dụng', topic: 'Chủ đề 6: Bảo vệ chủ quyền Biển Đông', text: 'Tài liệu lịch sử nào dưới triều Nguyễn ghi chép rõ việc nhà nước cử đội Hoàng Sa, Bắc Hải ra khai thác và cắm mốc chủ quyền trên hai quần đảo Hoàng Sa, Trường Sa?', options: ['Đại Nam thực lục và Châu bản triều Nguyễn', 'Bình Ngô đại cáo', 'Hịch tướng sĩ', 'Nam quốc sơn hà'], correct: 0, explanation: 'Châu bản triều Nguyễn, Đại Nam thực lục và nhiều bản đồ cổ chứng minh nhà nước phong kiến Việt Nam đã xác lập và thực thi chủ quyền liên tục, hòa bình.' },
+
+      // LỚP 12 (10 câu)
+      { id: 'ls12_1', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 1: Thế giới trong và sau Chiến tranh lạnh', text: 'Tổ chức Liên hợp quốc chính thức được thành lập vào năm 1945 nhằm mục tiêu cao nhất là gì?', options: ['Duy trì hòa bình và an ninh quốc tế, thúc đẩy hợp tác phát triển', 'Thành lập một liên minh quân sự chống lại châu Á', 'Độc quyền quản lý tiền tệ toàn cầu', 'Xóa bỏ chủ quyền của các quốc gia nhỏ'], correct: 0, explanation: 'Hiến chương Liên hợp quốc (1945) xác định mục tiêu duy trì hòa bình, an ninh quốc tế và thúc đẩy quan hệ hữu nghị giữa các dân tộc.' },
+      { id: 'ls12_2', grade: '12', level: 'Thông hiểu', topic: 'Chủ đề 1: Trật tự thế giới', text: 'Sự kiện nào đánh dấu sự chấm dứt hoàn toàn của Trật tự thế giới hai cực I-an-ta?', options: ['Chiến tranh Triều Tiên kết thúc (1953)', 'Liên Xô tan rã và chế độ XHCN ở Đông Âu sụp đổ (1989–1991)', 'Trung Quốc cải cách mở cửa (1978)', 'Việt Nam gia nhập ASEAN (1995)'], correct: 1, explanation: 'Sự sụp đổ của Liên Xô năm 1991 đã chấm dứt Trật tự hai cực I-an-ta, mở ra xu thế hình thành trật tự thế giới đa cực.' },
+      { id: 'ls12_3', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 2: ASEAN', text: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào ngày 8/8/1967 tại đâu?', options: ['Hà Nội (Việt Nam)', 'Băng Cốc (Thái Lan)', 'Gia-các-ta (In-đô-nê-xi-a)', 'Ma-ni-la (Phi-líp-pin)'], correct: 1, explanation: 'ASEAN được thành lập tại Băng Cốc (Thái Lan) với 5 nước sáng lập ban đầu.' },
+      { id: 'ls12_4', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 2: Cộng đồng ASEAN', text: 'Cộng đồng ASEAN được xây dựng dựa trên 3 trụ cột chính nào?', options: ['Chính trị – An ninh, Kinh tế, Văn hóa – Xã hội', 'Quân sự, Nông nghiệp, Du lịch', 'Giáo dục, Y tế, Giao thông', 'Công nghiệp, Tài chính, Thể thao'], correct: 0, explanation: 'Cộng đồng ASEAN (chính thức hình thành cuối năm 2015) gồm 3 trụ cột: Chính trị – An ninh (APSC), Kinh tế (AEC) và Văn hóa – Xã hội (ASCC).' },
+      { id: 'ls12_5', grade: '12', level: 'Thông hiểu', topic: 'Chủ đề 3: Cách mạng tháng Tám 1945', text: 'Thời cơ "ngàn năm có một" để nhân dân Việt Nam tiến hành Tổng khởi nghĩa tháng Tám năm 1945 xuất hiện khi nào?', options: ['Phát xít Nhật đầu hàng Đồng minh không điều kiện (tháng 8/1945) và quân Đồng minh chưa kịp vào Đông Dương', 'Thực dân Pháp mới đặt chân tới Đà Nẵng', 'Chiến tranh thế giới thứ nhất vừa kết thúc', 'Hiệp định Giơ-ne-vơ được ký kết'], correct: 0, explanation: 'Đảng và Chủ tịch Hồ Chí Minh đã chớp đúng thời cơ Nhật đầu hàng Đồng minh để phát động Tổng khởi nghĩa giành chính quyền nhanh chóng, ít đổ máu.' },
+      { id: 'ls12_6', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 3: Kháng chiến chống Pháp', text: 'Chiến thắng nào năm 1954 đã đập tan hoàn toàn ý chí xâm lược của thực dân Pháp, dẫn tới ký kết Hiệp định Giơ-ne-vơ?', options: ['Chiến dịch Việt Bắc thu - đông 1947', 'Chiến dịch Biên giới thu - đông 1950', 'Chiến dịch Điện Biên Phủ', 'Chiến dịch Hồ Chí Minh'], correct: 2, explanation: 'Chiến thắng Điện Biên Phủ (7/5/1954) "lừng lẫy năm châu, chấn động địa cầu" buộc Pháp phải ký Hiệp định Giơ-ne-vơ.' },
+      { id: 'ls12_7', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 3: Kháng chiến chống Mỹ', text: 'Cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975 kết thúc thắng lợi bằng chiến dịch lịch sử nào?', options: ['Chiến dịch Tây Nguyên', 'Chiến dịch Huế - Đà Nẵng', 'Chiến dịch Hồ Chí Minh', 'Chiến dịch Đường 9 - Nam Lào'], correct: 2, explanation: 'Chiến dịch Hồ Chí Minh (26–30/4/1975) đã giải phóng hoàn toàn miền Nam, thống nhất đất nước.' },
+      { id: 'ls12_8', grade: '12', level: 'Thông hiểu', topic: 'Chủ đề 4: Công cuộc Đổi mới', text: 'Đại hội đại biểu toàn quốc lần thứ VI của Đảng (12/1986) đã đề ra đường lối Đổi mới với trọng tâm là gì?', options: ['Đổi mới kinh tế là trọng tâm, chuyển từ kinh tế tập trung bao cấp sang kinh tế hàng hóa nhiều thành phần', 'Chỉ đổi mới văn hóa, giữ nguyên cơ chế bao cấp', 'Thu hẹp quan hệ hợp tác quốc tế', 'Xóa bỏ hoàn toàn vai trò quản lý của Nhà nước'], correct: 0, explanation: 'Đại hội VI (1986) mở đầu công cuộc Đổi mới toàn diện, trong đó lấy đổi mới kinh tế làm trọng tâm.' },
+      { id: 'ls12_9', grade: '12', level: 'Vận dụng', topic: 'Chủ đề 5: Lịch sử đối ngoại VN', text: 'Chủ trương đối ngoại "Việt Nam muốn là bạn với tất cả các nước trong cộng đồng thế giới, phấn đấu vì hòa bình, độc lập và phát triển" thể hiện điều gì?', options: ['Đường lối đối ngoại độc lập, tự chủ, đa phương hóa, đa dạng hóa và chủ động hội nhập quốc tế', 'Chính sách liên minh quân sự khép kín', 'Sự phụ thuộc vào một cường quốc duy nhất', 'Từ bỏ nguyên tắc tôn trọng chủ quyền quốc gia'], correct: 0, explanation: 'Từ thời kì Đổi mới, Việt Nam kiên trì đường lối đối ngoại hòa bình, đa phương hóa, đa dạng hóa, nâng cao vị thế trên trường quốc tế.' },
+      { id: 'ls12_10', grade: '12', level: 'Nhận biết', topic: 'Chủ đề 6: Hồ Chí Minh trong lịch sử VN', text: 'Năm 1987, tổ chức UNESCO đã thông qua nghị quyết tôn vinh Chủ tịch Hồ Chí Minh với danh hiệu cao quý nào?', options: ['Anh hùng giải phóng dân tộc và Nhà văn hóa kiệt xuất của Việt Nam', 'Nhà kinh tế học xuất sắc nhất châu Á', 'Tổng thư ký đầu tiên của Liên hợp quốc', 'Người sáng lập tổ chức ASEAN'], correct: 0, explanation: 'UNESCO ghi nhận những đóng góp vĩ đại của Chủ tịch Hồ Chí Minh trong sự nghiệp giải phóng dân tộc và cống hiến cho văn hóa nhân loại.' }
+    ];
+
+    const TIMELINE_DATA = {
+      '10': [
+        { id: 't10_1', year: 'Thế kỉ VII TCN', event: 'Nhà nước Văn Lang ra đời ở Phong Châu' },
+        { id: 't10_2', year: '208 TCN', event: 'An Dương Vương lập nước Âu Lạc, đóng đô Cổ Loa' },
+        { id: 't10_3', year: '1010', event: 'Lý Công Uẩn dời đô về Thăng Long' },
+        { id: 't10_4', year: '1784', event: 'Giêm Oát cải tiến máy hơi nước (CMCN lần 1)' }
+      ],
+      '11': [
+        { id: 't11_1', year: '1789', event: 'Cách mạng tư sản Pháp bùng nổ' },
+        { id: 't11_2', year: '1922', event: 'Thành lập Liên bang CHXHCN Xô Viết' },
+        { id: 't11_3', year: '1288', event: 'Chiến thắng Bạch Đằng chống quân Nguyên' },
+        { id: 't11_4', year: '1471', event: 'Lê Thánh Tông hoàn chỉnh 13 đạo thừa tuyên' }
+      ],
+      '12': [
+        { id: 't12_1', year: '1945', event: 'Cách mạng tháng Tám thành công & Thành lập LHQ' },
+        { id: 't12_2', year: '1954', event: 'Chiến thắng Điện Biên Phủ lịch sử' },
+        { id: 't12_3', year: '1967', event: 'Thành lập Hiệp hội các quốc gia ĐNA (ASEAN)' },
+        { id: 't12_4', year: '1986', event: 'Đại hội VI mở đầu công cuộc Đổi mới ở Việt Nam' }
+      ]
+    };
+
+    const LS_KEYS = {
+      QUESTIONS: 'kntt_ls_questions_v1',
+      EXAMS: 'kntt_ls_exams_v1',
+      HISTORY: 'kntt_ls_history_v1'
+    };
+
+    // --- State ---
+    let questions = loadLS(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
+    let savedExams = loadLS(LS_KEYS.EXAMS, [
+      { id: 'ex_demo_10', title: 'Đề mẫu 15 phút – Lịch sử 10 (KNTT)', grade: '10', time: 15, questionIds: DEFAULT_QUESTIONS.filter(q => q.grade === '10').map(q => q.id) }
+    ]);
+    let examHistory = loadLS(LS_KEYS.HISTORY, []);
+
+    let currentGradeView = '10';
+    let composerSelectedIds = new Set();
+    let editingExamId = null;
+
+    let activeExam = null;
+    let examAnswers = {};
+    let examCurrentIdx = 0;
+    let examSubmitted = false;
+    let examTimerId = null;
+    let examTimeLeft = 0;
+
+    let soundOn = true;
+    let audioCtx = null;
+
+    let battleState = { teams: [], deck: [], idx: 0, activeTeam: 0, answered: false };
+    let tlState = { selectedYear: null, matched: new Set(), pairs: [] };
+    let analyticsChart = null;
+
+    // --- Helpers ---
+    function loadLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function toast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-area');
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-900 text-emerald-50' : type === 'warn' ? 'bg-amber-900 text-amber-50' : 'bg-stone-900 text-stone-50';
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-opacity ${cls}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    function playTone(type) {
+      if (!soundOn) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      if (type === 'ok') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now); osc.stop(now + 0.3);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      }
+    }
+
+    function switchTab(tab) {
+      ['curriculum', 'composer', 'exam', 'games', 'models', 'analytics'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-stone-950 flex items-center gap-1.5 transition'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition';
+      });
+      if (tab === 'curriculum') renderCurriculum();
+      if (tab === 'composer') { renderSavedExams(); renderComposerQuestions(); }
+      if (tab === 'exam') renderExamLobby();
+      if (tab === 'models') initModels3DView();
+      if (tab === 'analytics') renderAnalytics();
+    }
+
+    // --- 1. Curriculum ---
+    function renderCurriculum() {
+      const grid = document.getElementById('curriculum-grid');
+      grid.innerHTML = '';
+      const topics = CURRICULUM[currentGradeView] || [];
+      const gradeBadgeStyle = currentGradeView === '10'
+        ? 'bg-amber-100 text-amber-900 border border-amber-200'
+        : currentGradeView === '11'
+        ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
+        : 'bg-indigo-100 text-indigo-900 border border-indigo-200';
+      const gradeAccentBorder = currentGradeView === '10'
+        ? 'border-t-4 border-t-amber-600'
+        : currentGradeView === '11'
+        ? 'border-t-4 border-t-emerald-600'
+        : 'border-t-4 border-t-indigo-600';
+
+      topics.forEach((t, tIdx) => {
+        const card = document.createElement('div');
+        card.className = `surface-card topic-card ${gradeAccentBorder} rounded-2xl p-5 flex flex-col justify-between gap-4`;
+        const modelKey = `${currentGradeView}_${tIdx}`;
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${gradeBadgeStyle}">Lớp ${currentGradeView} • KNTT</span>
+              <span class="text-[11px] font-semibold text-stone-400">#${tIdx + 1}</span>
+            </div>
+            <h3 class="text-base font-bold text-stone-900 leading-snug">${esc(t.title)}</h3>
+            <ul class="space-y-1 text-xs text-stone-700 list-disc pl-4">
+              ${t.lessons.map(l => `<li>${esc(l)}</li>`).join('')}
+            </ul>
+            <p class="text-xs text-stone-600 bg-stone-50/90 rounded-xl p-3 border border-stone-200/80 leading-relaxed"><strong>Trọng tâm:</strong> ${esc(t.focus)}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
+            <button class="curr-3d-btn flex-1 py-2 px-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-xs font-semibold transition flex items-center justify-center gap-1" data-key="${modelKey}">Mô hình 3D</button>
+            <button class="curr-practice-btn flex-1 py-2 px-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition" data-grade="${currentGradeView}">Thi thử</button>
+            <button class="curr-compose-btn py-2 px-3 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-semibold transition" data-grade="${currentGradeView}">Soạn đề</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.curr-3d-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const [g, idx] = b.getAttribute('data-key').split('_');
+          switchTab('models');
+          selectModelGradeAndTopic(g, parseInt(idx, 10));
+        });
+      });
+      grid.querySelectorAll('.curr-practice-btn').forEach(b => {
+        b.addEventListener('click', () => startQuickExam(b.getAttribute('data-grade')));
+      });
+      grid.querySelectorAll('.curr-compose-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('bank-filter-grade').value = b.getAttribute('data-grade');
+          document.getElementById('exam-grade-input').value = b.getAttribute('data-grade');
+          switchTab('composer');
+        });
+      });
+    }
+
+    // --- 2. Composer & Question Editor ---
+    function renderComposerQuestions() {
+      const gradeFilter = document.getElementById('bank-filter-grade').value;
+      const search = document.getElementById('bank-search-input').value.trim().toLowerCase();
+      const list = document.getElementById('composer-question-list');
+      list.innerHTML = '';
+
+      const filtered = questions.filter(q => {
+        const matchG = gradeFilter === 'ALL' || q.grade === gradeFilter;
+        const matchS = !search || q.text.toLowerCase().includes(search) || q.topic.toLowerCase().includes(search);
+        return matchG && matchS;
+      });
+
+      filtered.forEach(q => {
+        const checked = composerSelectedIds.has(q.id);
+        const row = document.createElement('div');
+        row.className = `rounded-xl border p-3.5 transition ${checked ? 'border-amber-600 bg-amber-50/40' : 'border-stone-200 bg-white'}`;
+        row.innerHTML = `
+          <div class="flex items-start gap-3">
+            <input type="checkbox" class="q-select-cb mt-1 w-4 h-4 accent-amber-700 cursor-pointer" data-id="${q.id}" ${checked ? 'checked' : ''} />
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-900 text-amber-200">Lớp ${q.grade}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-900">${esc(q.level || 'Thông hiểu')}</span>
+                <span class="text-[11px] text-stone-500">${esc(q.topic)}</span>
+              </div>
+              <p class="text-sm font-semibold text-stone-900">${esc(q.text)}</p>
+              <p class="text-xs text-emerald-700 font-medium">Đáp án: ${['A','B','C','D'][q.correct]}. ${esc(q.options[q.correct])}</p>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button class="q-edit-btn px-2.5 py-1 rounded-md border border-stone-300 hover:bg-stone-100 text-[11px] font-semibold" data-id="${q.id}">Sửa</button>
+              <button class="q-del-btn px-2.5 py-1 rounded-md border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold" data-id="${q.id}">Xóa</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.q-select-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.getAttribute('data-id');
+          if (cb.checked) composerSelectedIds.add(id);
+          else composerSelectedIds.delete(id);
+          document.getElementById('selected-q-count').textContent = composerSelectedIds.size;
+          renderComposerQuestions();
+        });
+      });
+
+      list.querySelectorAll('.q-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => openQuestionModal(btn.getAttribute('data-id')));
+      });
+
+      list.querySelectorAll('.q-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          questions = questions.filter(q => q.id !== id);
+          composerSelectedIds.delete(id);
+          saveLS(LS_KEYS.QUESTIONS, questions);
+          document.getElementById('selected-q-count').textContent = composerSelectedIds.size;
+          renderComposerQuestions();
+          toast('Đã xóa câu hỏi khỏi ngân hàng.');
+        });
+      });
+    }
+
+    function openQuestionModal(qId = null) {
+      const modal = document.getElementById('modal-q-editor');
+      if (qId) {
+        const q = questions.find(x => x.id === qId);
+        if (!q) return;
+        document.getElementById('q-modal-title').textContent = 'Chỉnh sửa câu hỏi';
+        document.getElementById('edit-q-id').value = q.id;
+        document.getElementById('edit-q-grade').value = q.grade;
+        document.getElementById('edit-q-level').value = q.level || 'Thông hiểu';
+        document.getElementById('edit-q-topic').value = q.topic;
+        document.getElementById('edit-q-text').value = q.text;
+        document.getElementById('edit-q-opt0').value = q.options[0];
+        document.getElementById('edit-q-opt1').value = q.options[1];
+        document.getElementById('edit-q-opt2').value = q.options[2];
+        document.getElementById('edit-q-opt3').value = q.options[3];
+        document.getElementById('edit-q-correct').value = String(q.correct);
+        document.getElementById('edit-q-exp').value = q.explanation;
+      } else {
+        document.getElementById('q-modal-title').textContent = 'Thêm câu hỏi mới';
+        document.getElementById('form-q-editor').reset();
+        document.getElementById('edit-q-id').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function renderSavedExams() {
+      const wrap = document.getElementById('saved-exams-list');
+      wrap.innerHTML = '';
+      if (savedExams.length === 0) {
+        wrap.innerHTML = '<p class="text-xs text-stone-500">Chưa có đề thi nào được lưu.</p>';
+        return;
+      }
+      savedExams.forEach(ex => {
+        const item = document.createElement('div');
+        item.className = 'rounded-xl border border-stone-200 p-3 space-y-2 bg-stone-50/70';
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-stone-900">${esc(ex.title)}</div>
+              <div class="text-[11px] text-stone-600">Khối: ${ex.grade === 'ALL' ? '10–12' : 'Lớp ' + ex.grade} • ${ex.questionIds.length} câu • ${ex.time} phút</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="ex-run-btn px-2.5 py-1 rounded-md bg-emerald-700 text-white text-[11px] font-semibold" data-id="${ex.id}">Làm bài</button>
+            <button class="ex-edit-btn px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 text-[11px] font-semibold" data-id="${ex.id}">Sửa đề</button>
+            <button class="ex-export-btn px-2.5 py-1 rounded-md border border-stone-300 bg-white text-[11px] font-semibold" data-id="${ex.id}">Xuất văn bản</button>
+            <button class="ex-del-btn px-2.5 py-1 rounded-md text-rose-700 hover:bg-rose-50 text-[11px] font-semibold" data-id="${ex.id}">Xóa</button>
+          </div>
+        `;
+        wrap.appendChild(item);
+      });
+
+      wrap.querySelectorAll('.ex-run-btn').forEach(b => b.addEventListener('click', () => runSavedExam(b.getAttribute('data-id'))));
+      wrap.querySelectorAll('.ex-edit-btn').forEach(b => b.addEventListener('click', () => loadExamForEdit(b.getAttribute('data-id'))));
+      wrap.querySelectorAll('.ex-export-btn').forEach(b => b.addEventListener('click', () => exportExamText(b.getAttribute('data-id'))));
+      wrap.querySelectorAll('.ex-del-btn').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-id');
+        savedExams = savedExams.filter(x => x.id !== id);
+        saveLS(LS_KEYS.EXAMS, savedExams);
+        renderSavedExams();
+        toast('Đã xóa đề thi.');
+      }));
+    }
+
+    function loadExamForEdit(id) {
+      const ex = savedExams.find(x => x.id === id);
+      if (!ex) return;
+      editingExamId = ex.id;
+      document.getElementById('exam-form-title').textContent = 'Đang sửa đề thi';
+      document.getElementById('btn-new-exam-mode').classList.remove('hidden');
+      document.getElementById('exam-title-input').value = ex.title;
+      document.getElementById('exam-grade-input').value = ex.grade;
+      document.getElementById('exam-time-input').value = String(ex.time);
+      composerSelectedIds = new Set(ex.questionIds);
+      document.getElementById('selected-q-count').textContent = composerSelectedIds.size;
+      renderComposerQuestions();
+      toast('Đã tải đề vào trình chỉnh sửa.', 'info');
+    }
+
+    function exportExamText(id) {
+      const ex = savedExams.find(x => x.id === id);
+      if (!ex) return;
+      const qs = ex.questionIds.map(qid => questions.find(q => q.id === qid)).filter(Boolean);
+      let txt = `${ex.title.toUpperCase()}\nThời gian: ${ex.time} phút | Số câu: ${qs.length}\n${'='.repeat(50)}\n\n`;
+      qs.forEach((q, i) => {
+        txt += `Câu ${i + 1}: ${q.text}\n`;
+        ['A','B','C','D'].forEach((L, oi) => { txt += `   ${L}. ${q.options[oi]}\n`; });
+        txt += '\n';
+      });
+      txt += `\n--- ĐÁP ÁN ---\n`;
+      qs.forEach((q, i) => { txt += `Câu ${i + 1}: ${['A','B','C','D'][q.correct]}  `; });
+      document.getElementById('export-exam-textarea').value = txt;
+      document.getElementById('modal-export-exam').classList.remove('hidden');
+    }
+
+    // --- 3. Exam Runner ---
+    function renderExamLobby() {
+      document.getElementById('exam-lobby').classList.remove('hidden');
+      document.getElementById('exam-active').classList.add('hidden');
+      const picker = document.getElementById('exam-saved-picker');
+      picker.innerHTML = '<h3 class="text-sm font-bold text-stone-800 pt-2">Đề thi giáo viên đã soạn:</h3>';
+      savedExams.forEach(ex => {
+        const b = document.createElement('button');
+        b.className = 'w-full text-left p-3.5 rounded-xl border border-stone-200 hover:border-amber-600 bg-white flex items-center justify-between transition';
+        b.innerHTML = `<div><div class="text-sm font-bold text-stone-900">${esc(ex.title)}</div><div class="text-xs text-stone-500">${ex.questionIds.length} câu • ${ex.time} phút</div></div><span class="px-3 py-1 rounded-lg bg-amber-700 text-white text-xs font-semibold">Vào thi</span>`;
+        b.addEventListener('click', () => runSavedExam(ex.id));
+        picker.appendChild(b);
+      });
+    }
+
+    function startQuickExam(grade) {
+      const qs = questions.filter(q => q.grade === grade).slice(0, 10);
+      launchExam({ title: `Đề ôn tập Lịch sử ${grade} – KNTT`, grade, time: 15, qs });
+    }
+
+    function runSavedExam(id) {
+      const ex = savedExams.find(x => x.id === id);
+      if (!ex) return;
+      const qs = ex.questionIds.map(qid => questions.find(q => q.id === qid)).filter(Boolean);
+      if (qs.length === 0) { toast('Đề thi chưa có câu hỏi hợp lệ.', 'warn'); return; }
+      launchExam({ title: ex.title, grade: ex.grade, time: ex.time, qs });
+    }
+
+    function launchExam(examObj) {
+      switchTab('exam');
+      if (examTimerId) clearInterval(examTimerId);
+      activeExam = examObj;
+      examAnswers = {};
+      examCurrentIdx = 0;
+      examSubmitted = false;
+      examTimeLeft = examObj.time * 60;
+
+      document.getElementById('exam-lobby').classList.add('hidden');
+      document.getElementById('exam-active').classList.remove('hidden');
+      document.getElementById('active-exam-name').textContent = examObj.title;
+      document.getElementById('btn-submit-exam').classList.remove('hidden');
+
+      updateExamTimerUI();
+      examTimerId = setInterval(() => {
+        examTimeLeft -= 1;
+        updateExamTimerUI();
+        if (examTimeLeft <= 0) submitExam();
+      }, 1000);
+
+      renderExamQuestion();
+    }
+
+    function updateExamTimerUI() {
+      const m = Math.floor(Math.max(0, examTimeLeft) / 60);
+      const s = Math.max(0, examTimeLeft) % 60;
+      document.getElementById('exam-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function renderExamQuestion() {
+      const q = activeExam.qs[examCurrentIdx];
+      document.getElementById('active-exam-q-meta').textContent = `Câu ${examCurrentIdx + 1}/${activeExam.qs.length} • ${q.topic}`;
+      document.getElementById('exam-q-text').textContent = q.text;
+
+      const optWrap = document.getElementById('exam-options');
+      optWrap.innerHTML = '';
+      const chosen = examAnswers[examCurrentIdx];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        let cls = 'w-full text-left p-3.5 rounded-xl border-2 text-sm font-medium transition flex items-start gap-2.5 ';
+        if (examSubmitted) {
+          if (i === q.correct) cls += 'border-emerald-600 bg-emerald-50 text-emerald-950';
+          else if (i === chosen) cls += 'border-rose-500 bg-rose-50 text-rose-950';
+          else cls += 'border-stone-200 bg-stone-50 opacity-70';
+        } else {
+          cls += (i === chosen) ? 'border-amber-700 bg-amber-50' : 'border-stone-200 bg-white hover:border-amber-400';
+        }
+        btn.className = cls;
+        btn.disabled = examSubmitted;
+        btn.innerHTML = `<span class="font-bold">${['A','B','C','D'][i]}.</span><span>${esc(opt)}</span>`;
+        btn.addEventListener('click', () => {
+          examAnswers[examCurrentIdx] = i;
+          renderExamQuestion();
+        });
+        optWrap.appendChild(btn);
+      });
+
+      const expBox = document.getElementById('exam-review-exp');
+      if (examSubmitted) {
+        expBox.textContent = `Giải thích: ${q.explanation}`;
+        expBox.classList.remove('hidden');
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // Nav grid
+      const nav = document.getElementById('exam-nav-grid');
+      nav.innerHTML = '';
+      activeExam.qs.forEach((item, idx) => {
+        const nb = document.createElement('button');
+        let c = 'py-2 rounded-lg text-xs font-bold border transition ';
+        if (idx === examCurrentIdx) c += 'ring-2 ring-amber-600 ';
+        if (examSubmitted) {
+          c += (examAnswers[idx] === item.correct) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600';
+        } else {
+          c += (examAnswers[idx] !== undefined) ? 'bg-amber-700 text-white border-amber-700' : 'bg-stone-100 text-stone-700 border-stone-300';
+        }
+        nb.className = c;
+        nb.textContent = idx + 1;
+        nb.addEventListener('click', () => { examCurrentIdx = idx; renderExamQuestion(); });
+        nav.appendChild(nb);
+      });
+    }
+
+    function submitExam() {
+      if (examSubmitted) return;
+      if (examTimerId) clearInterval(examTimerId);
+      examSubmitted = true;
+      document.getElementById('btn-submit-exam').classList.add('hidden');
+
+      let correctCount = 0;
+      activeExam.qs.forEach((q, idx) => { if (examAnswers[idx] === q.correct) correctCount++; });
+      const score10 = Math.round((correctCount / activeExam.qs.length) * 100) / 10;
+
+      examHistory.unshift({
+        date: new Date().toLocaleString('vi-VN'),
+        title: activeExam.title,
+        grade: activeExam.grade,
+        correct: correctCount,
+        total: activeExam.qs.length,
+        score: score10
+      });
+      saveLS(LS_KEYS.HISTORY, examHistory);
+
+      if (score10 >= 7 && typeof confetti === 'function') confetti({ particleCount: 70, spread: 60 });
+      toast(`Hoàn thành! Điểm của bạn: ${score10}/10 (${correctCount}/${activeExam.qs.length} câu đúng)`, 'success');
+      renderExamQuestion();
+    }
+
+    // --- 4. Classroom Games ---
+    function startBattle() {
+      const grade = document.getElementById('game-grade-select').value;
+      const tCount = parseInt(document.getElementById('battle-team-count').value, 10);
+      const pool = questions.filter(q => q.grade === grade);
+      battleState.deck = [...pool].sort(() => Math.random() - 0.5).slice(0, 8);
+      battleState.idx = 0;
+      battleState.activeTeam = 0;
+      battleState.answered = false;
+      battleState.teams = Array.from({ length: tCount }, (_, i) => ({ name: `Tổ ${i + 1}`, score: 0 }));
+      renderBattle();
+    }
+
+    function renderBattle() {
+      const row = document.getElementById('battle-teams-row');
+      row.innerHTML = '';
+      battleState.teams.forEach((t, i) => {
+        const active = i === battleState.activeTeam;
+        const c = document.createElement('div');
+        c.className = `rounded-xl p-3 border ${active ? 'border-amber-600 bg-amber-50' : 'border-stone-200 bg-white'}`;
+        c.innerHTML = `<div class="text-xs font-bold text-stone-500">${active ? 'ĐANG TRẢ LỜI' : 'CHỜ LƯỢT'}</div><div class="text-sm font-bold text-stone-900">${t.name}</div><div class="text-lg font-extrabold text-amber-800">${t.score} đ</div>`;
+        row.appendChild(c);
+      });
+
+      const stage = document.getElementById('battle-stage');
+      if (battleState.idx >= battleState.deck.length) {
+        const sorted = [...battleState.teams].sort((a, b) => b.score - a.score);
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70 });
+        stage.innerHTML = `<div class="text-center space-y-2 py-4"><div class="text-xl font-extrabold text-amber-900">🏆 Chúc mừng ${sorted[0].name} dẫn đầu với ${sorted[0].score} điểm!</div><p class="text-sm text-stone-600">Bấm "Bắt đầu ván mới" để chơi lượt tiếp theo.</p></div>`;
+        return;
+      }
+
+      const q = battleState.deck[battleState.idx];
+      stage.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-stone-500 font-semibold">
+          <span>Câu ${battleState.idx + 1}/${battleState.deck.length} • ${esc(q.topic)}</span>
+          <span class="text-amber-800">Lượt: ${battleState.teams[battleState.activeTeam].name}</span>
+        </div>
+        <h4 class="text-base sm:text-lg font-bold text-stone-900">${esc(q.text)}</h4>
+        <div id="battle-opts" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div id="battle-fb" class="hidden rounded-lg bg-amber-100/70 p-3 text-xs sm:text-sm text-stone-800 flex items-center justify-between gap-3">
+          <span id="battle-fb-text"></span>
+          <button id="btn-battle-next" class="px-3.5 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-semibold shrink-0">Tiếp theo</button>
+        </div>
+      `;
+
+      const optsDiv = document.getElementById('battle-opts');
+      q.options.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.className = 'text-left p-3 rounded-xl border border-stone-300 bg-white hover:border-amber-600 text-sm font-medium transition';
+        b.textContent = `${['A','B','C','D'][oi]}. ${opt}`;
+        b.addEventListener('click', () => {
+          if (battleState.answered) return;
+          battleState.answered = true;
+          const ok = oi === q.correct;
+          if (ok) {
+            playTone('ok');
+            battleState.teams[battleState.activeTeam].score += 100;
+            document.getElementById('battle-fb-text').textContent = `Chính xác! +100đ. ${q.explanation}`;
+          } else {
+            playTone('err');
+            document.getElementById('battle-fb-text').textContent = `Chưa đúng (Đáp án ${['A','B','C','D'][q.correct]}). ${q.explanation}`;
+          }
+          document.getElementById('battle-fb').classList.remove('hidden');
+          optsDiv.querySelectorAll('button').forEach((ob, obi) => {
+            ob.disabled = true;
+            if (obi === q.correct) ob.className = 'text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-sm font-semibold';
+          });
+        });
+        optsDiv.appendChild(b);
+      });
+
+      document.getElementById('btn-battle-next').addEventListener('click', () => {
+        battleState.idx += 1;
+        battleState.activeTeam = (battleState.activeTeam + 1) % battleState.teams.length;
+        battleState.answered = false;
+        renderBattle();
+      });
+    }
+
+    function initTimelineGame() {
+      const grade = document.getElementById('game-grade-select').value;
+      tlState.pairs = TIMELINE_DATA[grade] || TIMELINE_DATA['10'];
+      tlState.selectedYear = null;
+      tlState.matched = new Set();
+      renderTimelineGame();
+    }
+
+    function renderTimelineGame() {
+      const yWrap = document.getElementById('tl-years');
+      const eWrap = document.getElementById('tl-events');
+      yWrap.innerHTML = ''; eWrap.innerHTML = '';
+
+      const shuffledEvents = [...tlState.pairs].sort((a, b) => a.event.localeCompare(b.event));
+      tlState.pairs.forEach(p => {
+        const done = tlState.matched.has(p.id);
+        const sel = tlState.selectedYear === p.id;
+        const b = document.createElement('button');
+        b.disabled = done;
+        b.className = `w-full p-3.5 rounded-xl border-2 text-sm font-bold text-left transition ${done ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : sel ? 'border-amber-700 bg-amber-50' : 'border-stone-200 bg-white hover:border-amber-400'}`;
+        b.textContent = p.year;
+        b.addEventListener('click', () => { tlState.selectedYear = p.id; renderTimelineGame(); });
+        yWrap.appendChild(b);
+      });
+
+      shuffledEvents.forEach(p => {
+        const done = tlState.matched.has(p.id);
+        const b = document.createElement('button');
+        b.disabled = done;
+        b.className = `w-full p-3.5 rounded-xl border-2 text-sm font-medium text-left transition ${done ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-stone-200 bg-white hover:border-amber-400'}`;
+        b.textContent = p.event;
+        b.addEventListener('click', () => {
+          if (!tlState.selectedYear) { toast('Hãy chọn mốc năm bên trái trước.', 'warn'); return; }
+          if (tlState.selectedYear === p.id) {
+            playTone('ok');
+            tlState.matched.add(p.id);
+            tlState.selectedYear = null;
+            if (tlState.matched.size === tlState.pairs.length) {
+              if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60 });
+              toast('Xuất sắc! Bạn đã nối đúng toàn bộ mốc lịch sử!', 'success');
+            }
+          } else {
+            playTone('err');
+            toast('Mốc năm và sự kiện chưa khớp, thử lại nhé!', 'warn');
+          }
+          renderTimelineGame();
+        });
+        eWrap.appendChild(b);
+      });
+    }
+
+    // --- 5. Analytics ---
+    function renderAnalytics() {
+      const ctx = document.getElementById('analyticsChart').getContext('2d');
+      const grades = ['10', '11', '12'];
+      const avgScores = grades.map(g => {
+        const items = examHistory.filter(h => h.grade === g);
+        if (items.length === 0) return 0;
+        return Math.round((items.reduce((s, x) => s + x.score, 0) / items.length) * 10) / 10;
+      });
+
+      if (analyticsChart) analyticsChart.destroy();
+      analyticsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Lớp 10', 'Lớp 11', 'Lớp 12'],
+          datasets: [{ label: 'Điểm trung bình (thang 10)', data: avgScores, backgroundColor: ['#b45309', '#0f766e', '#1d4ed8'], borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 10 } }
+        }
+      });
+
+      const wrap = document.getElementById('history-table-wrap');
+      if (examHistory.length === 0) {
+        wrap.innerHTML = '<p class="text-sm text-stone-500">Chưa có lịch sử làm bài. Hãy vào tab <strong>Thi thử</strong> để làm bài kiểm tra.</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-2">Thời gian</th><th class="py-2">Đề thi</th><th class="py-2">Khối</th><th class="py-2">Kết quả</th><th class="py-2">Điểm</th></tr></thead>
+          <tbody>${examHistory.map(h => `<tr class="border-b border-stone-100"><td class="py-2 text-stone-500">${esc(h.date)}</td><td class="py-2 font-semibold">${esc(h.title)}</td><td class="py-2">${h.grade === 'ALL' ? '10–12' : 'Lớp ' + h.grade}</td><td class="py-2">${h.correct}/${h.total}</td><td class="py-2 font-bold text-amber-800">${h.score}</td></tr>`).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    // --- 4B. 3D Models Engine (Full 19 Topics across Grades 10, 11, 12) ---
+    const ALL_3D_MODELS = {
+      '10': [
+        { type: 'bridge', title: 'Cầu Long Biên & Trục Thời Gian Sử Học', badge: 'Lớp 10 • Chủ đề 1: Lịch sử và sử học',
+          legend: [['#78716c', 'Kết cấu thép Cầu Long Biên (1898–1902)'], ['#0284c7', 'Sông Hồng'], ['#f59e0b', 'Hiện vật & Sử liệu lịch sử']],
+          steps: [
+            { name: 'Bước 1: Hiện thực lịch sử', desc: 'Cầu Long Biên bắc qua sông Hồng là hiện thực lịch sử khách quan tồn tại từ năm 1902 đến nay.', tip: 'Phân biệt hiện thực lịch sử (duy nhất) và nhận thức lịch sử.' },
+            { name: 'Bước 2: Khai thác sử liệu', desc: 'Các trụ cầu, nhịp thép và tư liệu ảnh là nguồn sử liệu vật chất giúp nhà sử học phục dựng quá khứ.', tip: 'Thảo luận vai trò của sử liệu hiện vật, chữ viết và truyền miệng.' },
+            { name: 'Bước 3: Kết nối quá khứ – hiện tại', desc: 'Tri thức lịch sử giúp thế hệ trẻ hiểu giá trị chứng nhân lịch sử và giữ gìn di sản.', tip: 'Liên hệ bài 2: Học tập lịch sử suốt đời.' }
+          ]
+        },
+        { type: 'museum', title: 'Không Gian Bảo Tồn Di Sản & Du Lịch Văn Hóa', badge: 'Lớp 10 • Chủ đề 2: Vai trò của sử học',
+          legend: [['#d97706', 'Khu trưng bày di sản'], ['#3f6212', 'Cảnh quan du lịch sinh thái'], ['#e11d48', 'Tuyến tham quan kết nối']],
+          steps: [
+            { name: 'Bước 1: Nghiên cứu khoa học', desc: 'Sử học cung cấp cơ sở khoa học xác thực về niên đại và giá trị của các di tích.', tip: 'Nêu mối quan hệ liên ngành giữa Sử học với Khảo cổ học, Địa lí.' },
+            { name: 'Bước 2: Bảo tồn nguyên trạng', desc: 'Phục dựng, tu bổ di sản dựa trên tư liệu gốc tránh làm biến dạng giá trị lịch sử.', tip: 'Lấy ví dụ thực tế công tác bảo tồn di sản tại địa phương.' },
+            { name: 'Bước 3: Phát triển công nghiệp văn hóa', desc: 'Chuyển hóa tri thức lịch sử thành sản phẩm du lịch, điện ảnh, trò chơi giáo dục.', tip: 'Học sinh đề xuất 1 sản phẩm du lịch lịch sử.' }
+          ]
+        },
+        { type: 'pyramid', title: 'Kim Tự Tháp Ai Cập & Đền Parthenon Hy Lạp', badge: 'Lớp 10 • Chủ đề 3: Văn minh thế giới cổ - trung đại',
+          legend: [['#d97706', 'Kim tự tháp Kê-ốp (Phương Đông)'], ['#e7e5e4', 'Đền Parthenon cột Đô-rích (Phương Tây)'], ['#0284c7', 'Lưu vực sông Nin & Địa Trung Hải']],
+          steps: [
+            { name: 'Bước 1: Văn minh Phương Đông', desc: 'Hình thành bên các dòng sông lớn (sông Nin, Lưỡng Hà, Ấn, Hoàng Hà) với kiến trúc Kim tự tháp kỳ vĩ.', tip: 'Nêu thành tựu chữ tượng hình, toán học và thiên văn học.' },
+            { name: 'Bước 2: Văn minh Phương Tây', desc: 'Hy Lạp – La Mã cổ đại phát triển thương mại biển, dân chủ chủ nô và kiến trúc cột đá Parthenon.', tip: 'So sánh điểm khác biệt về điều kiện tự nhiên giữa Đông và Tây.' },
+            { name: 'Bước 3: Giá trị nhân loại', desc: 'Các thành tựu chữ viết, luật pháp, triết học, kiến trúc đặt nền móng cho văn minh hiện đại.', tip: 'Kể tên các thành tựu còn sử dụng đến ngày nay.' }
+          ]
+        },
+        { type: 'factory', title: 'Nhà Máy Hơi Nước (CMCN 1.0) & Tổ Hợp 4.0', badge: 'Lớp 10 • Chủ đề 4: Cuộc cách mạng công nghiệp',
+          legend: [['#78716c', 'Xưởng máy hơi nước & Ống khói'], ['#38bdf8', 'Hệ thống tự động hóa & Robot 4.0'], ['#f59e0b', 'Năng lượng & Kết nối số']],
+          steps: [
+            { name: 'Bước 1: CMCN lần thứ nhất & thứ hai', desc: 'Từ máy hơi nước Giêm Oát (1784) đến động cơ điện và dây chuyền sản xuất hàng loạt.', tip: 'Phân tích tác động tích cực và tiêu cực (ô nhiễm, phân hóa xã hội).' },
+            { name: 'Bước 2: CMCN lần thứ ba', desc: 'Sự ra đời của máy tính điện tử, tự động hóa và mạng Internet toàn cầu.', tip: 'Nêu vai trò của công nghệ thông tin trong đời sống.' },
+            { name: 'Bước 3: CMCN lần thứ tư (4.0)', desc: 'Trí tuệ nhân tạo (AI), IoT và dữ liệu lớn kết nối thế giới thực – ảo.', tip: 'Học sinh cần chuẩn bị kỹ năng gì trong kỷ nguyên 4.0?' }
+          ]
+        },
+        { type: 'angkor', title: 'Quần Thể Đền Tháp Angkor & Văn Minh Đông Nam Á', badge: 'Lớp 10 • Chủ đề 5: Văn minh Đông Nam Á',
+          legend: [['#a8a29e', 'Tháp đá kiến trúc Angkor'], ['#3f6212', 'Ruộng lúa nước nhiệt đới'], ['#0284c7', 'Hệ thống hồ chứa Baray']],
+          steps: [
+            { name: 'Bước 1: Cơ sở tự nhiên & Lúa nước', desc: 'Khí hậu gió mùa và sông ngòi dày đặc tạo nên nền tảng nông nghiệp lúa nước chung của khu vực.', tip: 'Giải thích vì sao Đông Nam Á sớm hình thành các quốc gia cổ.' },
+            { name: 'Bước 2: Giao lưu văn hóa Ấn Độ – Trung Hoa', desc: 'Tiếp thu tôn giáo, chữ viết, kiến trúc Ấn Độ (Đền tháp Angkor, Borobudur) nhưng bản địa hóa sáng tạo.', tip: 'Nhấn mạnh tính thống nhất trong đa dạng của văn minh ĐNA.' },
+            { name: 'Bước 3: Thời kì phát triển rực rỡ', desc: 'Thế kỉ X–XV là giai đoạn hoàng kim của các vương quốc phong kiến Đông Nam Á.', tip: 'Kể tên các công trình kiến trúc tiêu biểu ở ĐNA.' }
+          ]
+        },
+        { type: 'coloa', title: 'Thành Cổ Loa (Âu Lạc) & Hoàng Thành (Đại Việt)', badge: 'Lớp 10 • Chủ đề 6: Văn minh trên đất nước Việt Nam',
+          legend: [['#b47b48', 'Lũy đất 3 vòng Thành Cổ Loa'], ['#0284c7', 'Hào nước thông sông Hoàng & Đầm Cả'], ['#f59e0b', 'Chòi canh Nỏ Liên Châu & Điện trung tâm']],
+          steps: [
+            { name: 'Bước 1: Địa hình & Thủy hệ Cổ Loa', desc: 'Nằm ở đỉnh châu thổ sông Hồng, tận dụng gò đất cao bên sông Hoàng và Đầm Cả làm bến thuyền.', tip: 'Hỏi HS: Vì sao An Dương Vương dời đô về Cổ Loa?' },
+            { name: 'Bước 2: 3 vòng thành & Cửa lệch trục', desc: 'Đào đất đến đâu khoét hào đến đó. Cửa Thành Ngoại và Thành Trung lệch trục tạo mê cung phòng thủ.', tip: 'Xoay mô hình từ trên cao để quan sát cửa lệch trục.' },
+            { name: 'Bước 3: Bố phòng Nỏ Liên Châu & Tiếp nối Đại Việt', desc: 'Chòi canh nỏ liên châu kết hợp thủy quân trên hào; đặt nền móng cho văn minh Đại Việt rực rỡ sau này.', tip: 'Liên hệ thành tựu Văn minh Đại Việt (Lý – Trần – Lê sơ).' }
+          ]
+        },
+        { type: 'stilt', title: 'Nhà Sàn, Nhà Rông & Không Gian Đại Đoàn Kết', badge: 'Lớp 10 • Chủ đề 7: Cộng đồng các dân tộc Việt Nam',
+          legend: [['#92400e', 'Nhà sàn & Nhà Rông truyền thống'], ['#f59e0b', 'Đền Hùng – Biểu tượng cội nguồn'], ['#3f6212', 'Không gian sinh hoạt cộng đồng']],
+          steps: [
+            { name: 'Bước 1: Đời sống vật chất đa dạng', desc: '54 dân tộc sáng tạo nhà ở (nhà sàn, nhà trình tường), trang phục và ẩm thực thích ứng từng vùng địa lí.', tip: 'Kể tên nét đặc trưng của một số dân tộc anh em.' },
+            { name: 'Bước 2: Đời sống tinh thần & Lễ hội', desc: 'Lễ hội Cồng chiêng Tây Nguyên, Hát Then, Đờn ca tài tử tạo nên bản sắc văn hóa phong phú.', tip: 'Nêu ý thức tôn trọng sự đa dạng văn hóa.' },
+            { name: 'Bước 3: Khối đại đoàn kết dân tộc', desc: 'Chung một cội nguồn "Con Rồng cháu Tiên", đoàn kết chống ngoại xâm và xây dựng đất nước.', tip: 'Liên hệ trách nhiệm học sinh trong giữ gìn khối đại đoàn kết.' }
+          ]
+        }
+      ],
+      '11': [
+        { type: 'bastille', title: 'Pháo Đài Bastille & Cách Mạng Tư Sản (1789)', badge: 'Lớp 11 • Chủ đề 1: Cách mạng tư sản & CNTB',
+          legend: [['#78716c', 'Pháo đài Bastille (Biểu tượng chuyên chế)'], ['#e11d48', 'Quần chúng nhân dân tiến công'], ['#f59e0b', 'Ngọn cờ Tự do – Bình đẳng – Bác ái']],
+          steps: [
+            { name: 'Bước 1: Tiền đề cách mạng tư sản', desc: 'Mâu thuẫn gay gắt giữa đẳng cấp thứ ba (tư sản, nông dân) với chế độ phong kiến chuyên chế.', tip: 'Phân biệt động lực và lãnh đạo của các cuộc CMTS Anh, Mỹ, Pháp.' },
+            { name: 'Bước 2: Bùng nổ & Thắng lợi (14/7/1789)', desc: 'Quần chúng nhân dân Paris đánh chiếm pháo đài Bastille, mở đầu cuộc cách mạng tư sản triệt để nhất.', tip: 'Nêu ý nghĩa Tuyên ngôn Nhân quyền và Dân quyền 1789.' },
+            { name: 'Bước 3: CNTB chuyển sang độc quyền', desc: 'Cuối thế kỉ XIX, CNTB chuyển từ tự do cạnh tranh sang độc quyền và mở rộng thuộc địa.', tip: 'Nêu các đặc điểm của chủ nghĩa đế quốc.' }
+          ]
+        },
+        { type: 'aurora', title: 'Chiến Hạm Rạng Đông & Quảng Trường Đỏ (1917–1922)', badge: 'Lớp 11 • Chủ đề 2: Chủ nghĩa xã hội từ 1917',
+          legend: [['#64748b', 'Chiến hạm Rạng Đông trên sông Neva'], ['#dc2626', 'Cung điện Mùa Đông & Quảng trường Đỏ'], ['#f59e0b', 'Liên bang Xô Viết (1922)']],
+          steps: [
+            { name: 'Bước 1: Cách mạng tháng Mười Nga (1917)', desc: 'Phát đại bác từ chiến hạm Rạng Đông báo hiệu cuộc tấn công Cung điện Mùa Đông, lập nhà nước Xô viết.', tip: 'Nêu ý nghĩa lịch sử của Cách mạng tháng Mười Nga.' },
+            { name: 'Bước 2: Thành lập Liên Xô (1922)', desc: 'Các nước cộng hòa Xô viết hợp nhất thành Liên bang CHXHCN Xô Viết trên nguyên tắc bình đẳng.', tip: 'Giải thích ý nghĩa sự ra đời của Liên Xô.' },
+            { name: 'Bước 3: CNXH mở rộng & Cải cách', desc: 'Sau CTTG II, CNXH trở thành hệ thống thế giới; từ 1978–1986 tiến hành cải cách, đổi mới.', tip: 'Liên hệ công cuộc cải cách ở Trung Quốc và Đổi mới ở Việt Nam.' }
+          ]
+        },
+        { type: 'colonial', title: 'Hành Trình Giành Độc Lập Dân Tộc ở Đông Nam Á', badge: 'Lớp 11 • Chủ đề 3: Độc lập dân tộc ở Đông Nam Á',
+          legend: [['#94a3b8', 'Khu hành chính thực dân'], ['#16a34a', 'Phong trào giải phóng dân tộc'], ['#f59e0b', 'Quảng trường Độc lập']],
+          steps: [
+            { name: 'Bước 1: Ách cai trị thực dân', desc: 'Thực dân phương Tây xâm lược và chia cắt Đông Nam Á (trừ Xiêm), khai thác thuộc địa nặng nề.', tip: 'Vì sao Xiêm giữ được độc lập tương đối?' },
+            { name: 'Bước 2: Cao trào đấu tranh giải phóng', desc: 'Năm 1945, In-đô-nê-xi-a, Việt Nam, Lào tuyên bố độc lập; làn sóng phi thực dân hóa lan rộng.', tip: 'So sánh con đường giành độc lập của các nước ĐNA.' },
+            { name: 'Bước 3: Tái thiết & Phát triển', desc: 'Sau độc lập, các nước ĐNA đẩy mạnh công nghiệp hóa, xây dựng nền kinh tế năng động.', tip: 'Nêu bài học phát triển của nhóm nước ASEAN.' }
+          ]
+        },
+        { type: 'bachdang', title: 'Trận Địa Cọc Bạch Đằng (1288)', badge: 'Lớp 11 • Chủ đề 4: Chiến tranh bảo vệ Tổ quốc',
+          legend: [['#0284c7', 'Sông Bạch Đằng (Thủy triều)'], ['#78350f', 'Bãi cọc gỗ lim bịt đầu sắt'], ['#dc2626', 'Đoàn thuyền quân Nguyên'], ['#f59e0b', 'Quân mai phục nhà Trần']],
+          steps: [
+            { name: 'Giai đoạn 1: Thủy triều dâng & Nhử địch', desc: 'Nước dâng che kín bãi cọc. Quân Trần nhử hạm đội Ô Mã Nhi tiến sâu vào trận địa.', tip: 'Nhấn mạnh nghệ thuật lợi dụng quy luật thủy triều.' },
+            { name: 'Giai đoạn 2: Thủy triều rút & Bãi cọc lộ diện', desc: 'Nước rút nhanh làm lộ hàng trăm cọc gỗ nhọn đâm thủng và giữ chặt chiến thuyền địch.', tip: 'Quan sát mực nước hạ xuống khi chuyển sang bước 2.' },
+            { name: 'Giai đoạn 3: Tổng phản công', desc: 'Quân thủy bộ nhà Trần từ hai bên bờ ập ra đánh tan đoàn thuyền quân Nguyên.', tip: 'Liên hệ truyền thống đánh giặc trên sông Bạch Đằng.' }
+          ]
+        },
+        { type: 'thanhnhaho', title: 'Thành Nhà Hồ & Hệ Thống Hành Chính 13 Đạo', badge: 'Lớp 11 • Chủ đề 5: Các cuộc cải cách lớn ở VN',
+          legend: [['#a8a29e', 'Thành đá Tây Đô (Hồ Quý Ly)'], ['#d97706', '13 Đạo thừa tuyên (Lê Thánh Tông)'], ['#3f6212', 'Cải cách hành chính Minh Mạng']],
+          steps: [
+            { name: 'Bước 1: Cải cách Hồ Quý Ly (Đầu TK XV)', desc: 'Xây thành Tây Đô bằng đá khối lớn, phát hành tiền giấy Thông bảo hội sao, hạn điền – hạn nô.', tip: 'Đánh giá mặt tích cực và hạn chế của cải cách Hồ Quý Ly.' },
+            { name: 'Bước 2: Cải cách Lê Thánh Tông (TK XV)', desc: 'Chia cả nước thành 13 đạo thừa tuyên, hoàn thiện bộ máy quân chủ chuyên chế và Luật Hồng Đức.', tip: 'Vì sao cải cách Lê Thánh Tông đưa Đại Việt lên đỉnh cao?' },
+            { name: 'Bước 3: Cải cách Minh Mạng (Nửa đầu TK XIX)', desc: 'Chia cả nước thành 30 tỉnh và 1 phủ Thừa Thiên, lập Nội các và Cơ mật viện.', tip: 'Rút ra bài học trị quốc từ các cuộc cải cách.' }
+          ]
+        },
+        { type: 'biendong', title: 'Quần Đảo Hoàng Sa – Trường Sa & Biển Đông', badge: 'Lớp 11 • Chủ đề 6: Bảo vệ chủ quyền Biển Đông',
+          legend: [['#0284c7', 'Biển Đông & Tuyến hàng hải quốc tế'], ['#3f6212', 'Đất liền Việt Nam'], ['#f59e0b', 'Quần đảo Hoàng Sa & Trường Sa']],
+          steps: [
+            { name: 'Bước 1: Vị trí chiến lược Biển Đông', desc: 'Biển Đông nằm trên tuyến đường hàng hải huyết mạch nối Thái Bình Dương và Ấn Độ Dương.', tip: 'Phân tích tầm quan trọng kinh tế và quốc phòng của Biển Đông.' },
+            { name: 'Bước 2: Chứng cứ lịch sử & Pháp lý', desc: 'Từ thời chúa Nguyễn, triều Nguyễn đã lập đội Hoàng Sa, Bắc Hải ra khai thác, cắm mốc chủ quyền.', tip: 'Nêu tên tư liệu Châu bản triều Nguyễn, Đại Nam thực lục.' },
+            { name: 'Bước 3: Bảo vệ chủ quyền hòa bình', desc: 'Việt Nam kiên quyết bảo vệ chủ quyền dựa trên luật pháp quốc tế (UNCLOS 1982).', tip: 'Trách nhiệm của công dân trẻ với biển đảo Tổ quốc.' }
+          ]
+        }
+      ],
+      '12': [
+        { type: 'unhq', title: 'Trụ Sở Liên Hợp Quốc & Trật Tự Thế Giới', badge: 'Lớp 12 • Chủ đề 1: Thế giới trong & sau Chiến tranh lạnh',
+          legend: [['#38bdf8', 'Tòa nhà Liên Hợp Quốc (1945)'], ['#e11d48', 'Hai cực I-an-ta (Mỹ – Liên Xô)'], ['#f59e0b', 'Trật tự đa cực sau 1991']],
+          steps: [
+            { name: 'Bước 1: Thành lập Liên Hợp Quốc (1945)', desc: 'Tổ chức quốc tế lớn nhất ra đời nhằm duy trì hòa bình, an ninh và thúc đẩy hợp tác toàn cầu.', tip: 'Nêu các nguyên tắc hoạt động cơ bản của Liên hợp quốc.' },
+            { name: 'Bước 2: Trật tự hai cực I-an-ta (1945–1991)', desc: 'Thế giới chia thành hai phe đối đầu gay gắt trong Chiến tranh lạnh.', tip: 'Phân tích nguyên nhân sụp đổ của Trật tự hai cực.' },
+            { name: 'Bước 3: Xu thế đa cực sau Chiến tranh lạnh', desc: 'Sau năm 1991, các trung tâm quyền lực mới trỗi dậy, đối thoại và hợp tác là xu thế chủ đạo.', tip: 'Liên hệ cơ hội và thách thức của Việt Nam.' }
+          ]
+        },
+        { type: 'asean', title: 'Cộng Đồng ASEAN – 3 Trụ Cột & 10 Thành Viên', badge: 'Lớp 12 • Chủ đề 2: ASEAN: Những chặng đường lịch sử',
+          legend: [['#d97706', '3 Trụ cột: Chính trị-An ninh, Kinh tế, VH-XH'], ['#0284c7', '10 Quốc gia thành viên ASEAN'], ['#f59e0b', 'Biểu tượng bó lúa ASEAN']],
+          steps: [
+            { name: 'Bước 1: Ra đời tại Băng Cốc (1967)', desc: '5 nước sáng lập ký Tuyên bố ASEAN nhằm hợp tác phát triển kinh tế, văn hóa và ổn định khu vực.', tip: 'Kể tên 5 nước sáng lập ASEAN.' },
+            { name: 'Bước 2: Mở rộng lên ASEAN 10', desc: 'Năm 1995 Việt Nam gia nhập ASEAN, mở đầu quá trình mở rộng ra toàn Đông Nam Á.', tip: 'Nêu ý nghĩa việc Việt Nam gia nhập ASEAN.' },
+            { name: 'Bước 3: Cộng đồng ASEAN (2015)', desc: 'Hình thành vững chắc trên 3 trụ cột: APSC (Chính trị-An ninh), AEC (Kinh tế), ASCC (Văn hóa-XH).', tip: 'Trình bày vai trò của 3 trụ cột.' }
+          ]
+        },
+        { type: 'dbp', title: 'Tập Đoàn Cứ Điểm Điện Biên Phủ (1954)', badge: 'Lớp 12 • Chủ đề 3: CMT8 & Chiến tranh bảo vệ Tổ quốc',
+          legend: [['#3f6212', 'Lòng chảo Mường Thanh & Núi bao quanh'], ['#94a3b8', 'Phân khu Bắc & Hầm Đờ Cát'], ['#f59e0b', 'Đồi phía Đông (A1, C1, D1, E1)'], ['#e11d48', 'Mũi tiến công Quân đội NDVN']],
+          steps: [
+            { name: 'Đợt 1 (13–17/3/1954): Phá cửa ngõ Bắc', desc: 'Tiêu diệt cụm cứ điểm Him Lam, Độc Lập, bức hàng Bản Kéo.', tip: 'Nhấn mạnh chuyển phương châm sang "Đánh chắc, tiến chắc".' },
+            { name: 'Đợt 2 (30/3–26/4/1954): Siết chặt phía Đông', desc: 'Tiến công các cao điểm A1, C1, D1, E1 và cắt đứt sân bay Mường Thanh.', tip: 'Quan sát vòng vây giao thông hào siết chặt trung tâm.' },
+            { name: 'Đợt 3 (1–7/5/1954): Toàn thắng Mường Thanh', desc: 'Bộc phá đồi A1, tổng công kích hầm Đờ Cát. 7/5/1954 cờ Quyết chiến Quyết thắng tung bay.', tip: 'Liên hệ chiến thắng Điện Biên Phủ và Hiệp định Giơ-ne-vơ.' }
+          ]
+        },
+        { type: 'doimoi', title: 'Đô Thị & Khu Công Nghiệp Thời Kì Đổi Mới (Từ 1986)', badge: 'Lớp 12 • Chủ đề 4: Công cuộc Đổi mới ở Việt Nam',
+          legend: [['#38bdf8', 'Đô thị hiện đại & Hạ tầng số'], ['#f59e0b', 'Khu công nghiệp & Cảng xuất khẩu'], ['#16a34a', 'Phát triển bền vững']],
+          steps: [
+            { name: 'Bước 1: Đại hội VI (12/1986) – Khởi xướng', desc: 'Chuyển từ kinh tế kế hoạch hóa tập trung bao cấp sang kinh tế thị trường định hướng XHCN.', tip: 'Nêu hoàn cảnh lịch sử đòi hỏi phải Đổi mới năm 1986.' },
+            { name: 'Bước 2: Tăng trưởng & Xóa đói giảm nghèo', desc: 'Từ nước thiếu lương thực, Việt Nam trở thành nước xuất khẩu gạo và nông sản hàng đầu.', tip: 'Nêu các thành tựu kinh tế – xã hội nổi bật.' },
+            { name: 'Bước 3: Hội nhập sâu rộng', desc: 'Việt Nam tham gia nhiều FTA thế hệ mới, nâng cao vị thế trên trường quốc tế.', tip: 'Rút ra bài học kinh nghiệm của công cuộc Đổi mới.' }
+          ]
+        },
+        { type: 'bamboo', title: 'Ngoại Giao Cây Tre Việt Nam Thời Cận – Hiện Đại', badge: 'Lớp 12 • Chủ đề 5: Lịch sử đối ngoại Việt Nam',
+          legend: [['#15803d', 'Gốc vững (Độc lập tự chủ, lợi ích dân tộc)'], ['#84cc16', 'Thân chắc (Sức mạnh đại đoàn kết)'], ['#f59e0b', 'Cành uyển chuyển (Linh hoạt, đa phương hóa)']],
+          steps: [
+            { name: 'Bước 1: Đối ngoại giành độc lập (Trước 1945)', desc: 'Nguyễn Ái Quốc tìm đường cứu nước, gắn cách mạng Việt Nam với cách mạng thế giới.', tip: 'Nêu vai trò đối ngoại trong vận động ủng hộ CMT8.' },
+            { name: 'Bước 2: Ngoại giao trong kháng chiến (1945–1975)', desc: 'Kết hợp đấu tranh quân sự – chính trị – ngoại giao (Hiệp định Sơ bộ 1946, Giơ-ne-vơ 1954, Paris 1973).', tip: 'Phân tích nghệ thuật "vừa đánh vừa đàm".' },
+            { name: 'Bước 3: Đối ngoại đa phương hóa (Từ 1975–nay)', desc: 'Việt Nam là bạn, là đối tác tin cậy và thành viên có trách nhiệm của cộng đồng quốc tế.', tip: 'Giải thích hình tượng "Ngoại giao cây tre".' }
+          ]
+        },
+        { type: 'badinh', title: 'Quảng Trường Ba Đình & Lăng Chủ Tịch Hồ Chí Minh', badge: 'Lớp 12 • Chủ đề 6: Hồ Chí Minh trong lịch sử Việt Nam',
+          legend: [['#78716c', 'Lăng Chủ tịch Hồ Chí Minh'], ['#16a34a', 'Quảng trường Ba Đình lịch sử'], ['#dc2626', 'Lễ đài Tuyên ngôn Độc lập (2/9/1945)']],
+          steps: [
+            { name: 'Bước 1: Hành trình tìm đường cứu nước', desc: 'Từ bến cảng Nhà Rồng (1911), Người bôn ba tìm ra con đường cách mạng vô sản giải phóng dân tộc.', tip: 'Nêu những cống hiến vĩ đại của Hồ Chí Minh từ 1911–1945.' },
+            { name: 'Bước 2: Ngày 2/9/1945 tại Ba Đình', desc: 'Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa.', tip: 'Nêu giá trị lịch sử và thời đại của Tuyên ngôn Độc lập.' },
+            { name: 'Bước 3: Dấu ấn trong lòng nhân dân & Thế giới', desc: 'UNESCO tôn vinh Hồ Chí Minh là Anh hùng giải phóng dân tộc và Nhà văn hóa kiệt xuất.', tip: 'Học sinh liên hệ việc học tập và làm theo tấm gương Bác Hồ.' }
+          ]
+        }
+      ]
+    };
+
+    let m3dScene, m3dCamera, m3dRenderer, m3dRoot;
+    let m3dInited = false, m3dGrade = '10', m3dTopicIdx = 0, m3dStepIdx = 0, m3dAutoSpin = false;
+    let m3dCam = { theta: 0.7, phi: 0.9, radius: 38, dragging: false, lx: 0, ly: 0 };
+    let m3dDynamicRefs = {};
+
+    function updateM3DCam() {
+      if (!m3dCamera) return;
+      const sp = Math.sin(m3dCam.phi);
+      m3dCamera.position.set(
+        m3dCam.radius * sp * Math.sin(m3dCam.theta),
+        m3dCam.radius * Math.cos(m3dCam.phi),
+        m3dCam.radius * sp * Math.cos(m3dCam.theta)
+      );
+      m3dCamera.lookAt(0, 0, 0);
+    }
+
+    function initModels3DView() {
+      const container = document.getElementById('models-three-container');
+      if (!m3dInited && window.THREE) {
+        m3dInited = true;
+        const w = container.clientWidth || 720;
+        const h = container.clientHeight || 480;
+        m3dScene = new THREE.Scene();
+        m3dScene.background = new THREE.Color(0x141619);
+        m3dCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 200);
+        updateM3DCam();
+
+        m3dRenderer = new THREE.WebGLRenderer({ antialias: true });
+        m3dRenderer.setSize(w, h);
+        m3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(m3dRenderer.domElement);
+
+        m3dScene.add(new THREE.AmbientLight(0xfff3e0, 0.72));
+        const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+        dl.position.set(20, 35, 20);
+        m3dScene.add(dl);
+
+        m3dRoot = new THREE.Group();
+        m3dScene.add(m3dRoot);
+
+        const dom = m3dRenderer.domElement;
+        dom.addEventListener('pointerdown', e => { m3dCam.dragging = true; m3dCam.lx = e.clientX; m3dCam.ly = e.clientY; });
+        window.addEventListener('pointerup', () => { m3dCam.dragging = false; });
+        window.addEventListener('pointermove', e => {
+          if (!m3dCam.dragging) return;
+          m3dCam.theta -= (e.clientX - m3dCam.lx) * 0.008;
+          m3dCam.phi = Math.max(0.2, Math.min(1.4, m3dCam.phi - (e.clientY - m3dCam.ly) * 0.008));
+          m3dCam.lx = e.clientX; m3dCam.ly = e.clientY;
+          updateM3DCam();
+        });
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          m3dCam.radius = Math.max(16, Math.min(62, m3dCam.radius + e.deltaY * 0.03));
+          updateM3DCam();
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+          if (!m3dRenderer || document.getElementById('view-models').classList.contains('hidden')) return;
+          const cw = container.clientWidth || 720;
+          const ch = container.clientHeight || 480;
+          m3dCamera.aspect = cw / ch;
+          m3dCamera.updateProjectionMatrix();
+          m3dRenderer.setSize(cw, ch);
+        });
+
+        selectModelGradeAndTopic(m3dGrade, m3dTopicIdx);
+        (function loop() {
+          requestAnimationFrame(loop);
+          if (m3dAutoSpin && !m3dCam.dragging) {
+            m3dCam.theta += 0.004;
+            updateM3DCam();
+          }
+          m3dRenderer.render(m3dScene, m3dCamera);
+        })();
+      } else if (m3dRenderer) {
+        const cw = container.clientWidth || 720;
+        const ch = container.clientHeight || 480;
+        m3dCamera.aspect = cw / ch;
+        m3dCamera.updateProjectionMatrix();
+        m3dRenderer.setSize(cw, ch);
+      }
+    }
+
+    function buildModelGeometry(type) {
+      while (m3dRoot.children.length > 0) m3dRoot.remove(m3dRoot.children[0]);
+      m3dDynamicRefs = {};
+      const grassMat = new THREE.MeshLambertMaterial({ color: 0x3f6212 });
+      const earthMat = new THREE.MeshLambertMaterial({ color: 0xa66e3c });
+      const waterMat = new THREE.MeshLambertMaterial({ color: 0x0284c7, transparent: true, opacity: 0.85 });
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      const goldMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+      const stoneMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+      const redMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
+      const greenMat = new THREE.MeshLambertMaterial({ color: 0x16a34a });
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(52, 0.8, 52), grassMat);
+      base.position.y = -0.4;
+      m3dRoot.add(base);
+
+      const g1 = new THREE.Group();
+      const g2 = new THREE.Group();
+      const g3 = new THREE.Group();
+      m3dRoot.add(g1, g2, g3);
+
+      if (type === 'coloa') {
+        const river = new THREE.Mesh(new THREE.BoxGeometry(52, 0.2, 4.5), waterMat); river.position.set(0, 0.05, 17); g1.add(river);
+        const damCa = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 0.2, 20), waterMat); damCa.position.set(14, 0.05, 2); damCa.scale.set(1, 1, 1.5); g1.add(damCa);
+        const addRing = (pts, h, bw, skip) => {
+          for (let i = 0; i < pts.length; i++) {
+            if (skip.includes(i)) continue;
+            const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+            const dx = p2.x - p1.x, dz = p2.z - p1.z, len = Math.hypot(dx, dz);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(bw, h, len + 0.3), earthMat);
+            m.position.set((p1.x + p2.x) / 2, h / 2, (p1.z + p2.z) / 2);
+            m.rotation.y = Math.atan2(dx, dz); g2.add(m);
+          }
+        };
+        const poly = (n, rx, rz, s) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * (rx + Math.sin(a * 3 + s)), 0, Math.sin(a) * (rz + Math.cos(a * 4) * 0.8)); });
+        addRing(poly(20, 12.5, 11, 1), 1.3, 1.2, [0, 5, 10, 15]);
+        addRing(poly(16, 8, 7.2, 2.5), 1.6, 1.1, [2, 6, 11, 14]);
+        addRing([new THREE.Vector3(-3.2,0,-2.5), new THREE.Vector3(3.2,0,-2.5), new THREE.Vector3(3.2,0,2.5), new THREE.Vector3(-3.2,0,2.5)], 1.8, 0.9, [2]);
+        const hall = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.2, 4), goldMat); hall.position.set(0, 1.2, 0); hall.rotation.y = Math.PI / 4; g2.add(hall);
+        [[11, 1.8, 3], [-11, 1.8, -4], [0, 1.8, -11], [7, 1.8, 7]].forEach(p => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.9), woodMat); t.position.set(p[0], p[1], p[2]); g3.add(t); });
+      } else if (type === 'bachdang') {
+        const river = new THREE.Mesh(new THREE.BoxGeometry(52, 1.5, 18), waterMat); river.position.y = 0.65; g1.add(river);
+        for (let x = -14; x <= 14; x += 2.2) for (let z = -6; z <= 6; z += 2.4) {
+          const st = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2.0, 6), woodMat); st.position.set(x + (z % 2) * 0.6, 0.9, z); st.rotation.z = -0.22; g1.add(st);
+        }
+        [[-8, 1.4, -2], [-3, 1.4, 3], [4, 1.4, -3], [9, 1.4, 2]].forEach(p => { const b = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 1.3), redMat); b.position.set(p[0], p[1], p[2]); g2.add(b); });
+        [[-14, 1.1, -11], [-5, 1.1, 11], [7, 1.1, -11], [14, 1.1, 11]].forEach(p => { const b = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 0.9), goldMat); b.position.set(p[0], p[1], p[2]); g3.add(b); });
+        m3dDynamicRefs.water = river; m3dDynamicRefs.enemy = g2;
+      } else if (type === 'dbp') {
+        for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; const m = new THREE.Mesh(new THREE.ConeGeometry(5.2, 7 + (i % 3) * 1.4, 6), new THREE.MeshLambertMaterial({ color: 0x365314 })); m.position.set(Math.cos(a) * 20, 3.2, Math.sin(a) * 17); g1.add(m); }
+        const air = new THREE.Mesh(new THREE.BoxGeometry(9, 0.15, 1.6), stoneMat); air.position.set(-1, 0.1, 0); g1.add(air);
+        [[-3, -9], [3, -10], [-8, -7]].forEach(p => { const h = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.2, 1.6, 8), greenMat); h.position.set(p[0], 0.8, p[1]); g1.add(h); });
+        [[6, -3], [7, 0.5], [6.5, 4], [5.5, -6]].forEach(p => { const h = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 2.0, 8), goldMat); h.position.set(p[0], 1.0, p[1]); g2.add(h); });
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.5, 8), stoneMat); pole.position.set(-2, 2.8, 2.5);
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.1), redMat); flag.position.set(-1.1, 4.5, 2.5); g3.add(pole, flag);
+      } else if (type === 'bridge') {
+        const river = new THREE.Mesh(new THREE.BoxGeometry(52, 0.2, 12), waterMat); river.position.y = 0.05; g1.add(river);
+        for (let x = -18; x <= 18; x += 6) {
+          const pier = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.5, 2.2), stoneMat); pier.position.set(x, 1.25, 0); g1.add(pier);
+          if (x < 18) {
+            const arch = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.0, 4), stoneMat); arch.position.set(x + 3, 3.2, 0); arch.rotation.y = Math.PI / 4; g2.add(arch);
+          }
+        }
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(42, 0.5, 2.2), woodMat); deck.position.set(0, 2.5, 0); g2.add(deck);
+        const marker = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 2.5), goldMat); marker.position.set(0, 5.2, 0); marker.rotation.y = 0.6; g3.add(marker);
+      } else if (type === 'pyramid') {
+        const river = new THREE.Mesh(new THREE.BoxGeometry(52, 0.2, 5), waterMat); river.position.set(-14, 0.05, 0); river.rotation.y = Math.PI / 2; g1.add(river);
+        const p1 = new THREE.Mesh(new THREE.ConeGeometry(6.5, 8.5, 4), goldMat); p1.position.set(-4, 4.25, -3); p1.rotation.y = Math.PI / 4; g1.add(p1);
+        const p2 = new THREE.Mesh(new THREE.ConeGeometry(4.5, 6.0, 4), earthMat); p2.position.set(-6, 3.0, 5); p2.rotation.y = Math.PI / 4; g1.add(p2);
+        const baseP = new THREE.Mesh(new THREE.BoxGeometry(9, 0.6, 6), stoneMat); baseP.position.set(9, 0.3, 0); g2.add(baseP);
+        for (let x = 5.5; x <= 12.5; x += 1.7) for (let z of [-2.2, 2.2]) {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 3.6, 8), stoneMat); col.position.set(x, 2.4, z); g2.add(col);
+        }
+        const roofP = new THREE.Mesh(new THREE.ConeGeometry(6.8, 1.8, 4), stoneMat); roofP.position.set(9, 5.1, 0); roofP.rotation.y = Math.PI / 4; g3.add(roofP);
+      } else if (type === 'factory') {
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 7), stoneMat); b1.position.set(-7, 2, 0); g1.add(b1);
+        const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 9, 10), woodMat); chim.position.set(-10, 4.5, -2); g1.add(chim);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 7), new THREE.MeshLambertMaterial({ color: 0x0284c7 })); b2.position.set(7, 2.5, 0); g2.add(b2);
+        const link = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 1.5), goldMat); link.position.set(0, 2, 0); g3.add(link);
+      } else if (type === 'angkor') {
+        const moat = new THREE.Mesh(new THREE.BoxGeometry(24, 0.2, 24), waterMat); moat.position.y = 0.05; g1.add(moat);
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 16), stoneMat); plat.position.y = 0.6; g1.add(plat);
+        [[0,0], [-4.5,-4.5], [4.5,-4.5], [-4.5,4.5], [4.5,4.5]].forEach(([x, z], i) => {
+          const h = i === 0 ? 7.5 : 5.0;
+          const tw = new THREE.Mesh(new THREE.ConeGeometry(1.8, h, 6), i === 0 ? goldMat : stoneMat);
+          tw.position.set(x, 1.2 + h / 2, z); (i === 0 ? g3 : g2).add(tw);
+        });
+      } else if (type === 'biendong') {
+        const sea = new THREE.Mesh(new THREE.BoxGeometry(52, 0.4, 52), waterMat); sea.position.y = 0.1; g1.add(sea);
+        const vn = new THREE.Mesh(new THREE.BoxGeometry(6, 1.2, 30), greenMat); vn.position.set(-16, 0.6, 0); g1.add(vn);
+        [[2, -5], [4, -4], [0, -7]].forEach(([x, z]) => { const isl = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.2, 7), goldMat); isl.position.set(x, 0.6, z); g2.add(isl); });
+        [[6, 7], [10, 5], [4, 10], [8, 9]].forEach(([x, z]) => { const isl = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.1, 7), goldMat); isl.position.set(x, 0.6, z); g2.add(isl); });
+        const route = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.15, 38), redMat); route.position.set(12, 0.35, 0); route.rotation.y = 0.25; g3.add(route);
+      } else if (type === 'bamboo') {
+        const mound = new THREE.Mesh(new THREE.CylinderGeometry(7, 9, 1.4, 16), earthMat); mound.position.y = 0.7; g1.add(mound);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 10 + (i % 2) * 2, 8), greenMat);
+          stalk.position.set(Math.cos(a) * 2.2, 6, Math.sin(a) * 2.2);
+          stalk.rotation.z = Math.cos(a) * 0.15; stalk.rotation.x = Math.sin(a) * 0.15;
+          (i % 2 === 0 ? g2 : g3).add(stalk);
+        }
+        const core = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 12), goldMat); core.position.y = 2.2; g1.add(core);
+      } else {
+        // Generic modular architectural monument for remaining topics (museum, stilt, bastille, aurora, colonial, thanhnhaho, unhq, asean, doimoi, badinh)
+        const plaza = new THREE.Mesh(new THREE.BoxGeometry(26, 0.5, 22), stoneMat); plaza.position.y = 0.25; g1.add(plaza);
+        const mainColor = (type === 'aurora' || type === 'badinh') ? redMat : (type === 'asean' || type === 'doimoi') ? new THREE.MeshLambertMaterial({ color: 0x0284c7 }) : woodMat;
+        const centerB = new THREE.Mesh(new THREE.BoxGeometry(9, 4.2, 7), mainColor); centerB.position.set(0, 2.3, 0); g2.add(centerB);
+        const roofC = new THREE.Mesh(new THREE.ConeGeometry(6.5, 2.5, 4), goldMat); roofC.position.set(0, 5.6, 0); roofC.rotation.y = Math.PI / 4; g2.add(roofC);
+        [[-8, -5], [8, -5], [-8, 5], [8, 5]].forEach(([x, z]) => {
+          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 4.5, 8), goldMat);
+          pillar.position.set(x, 2.5, z); g3.add(pillar);
+        });
+      }
+      m3dDynamicRefs.g1 = g1; m3dDynamicRefs.g2 = g2; m3dDynamicRefs.g3 = g3;
+    }
+
+    function applyModelStep(stepIdx) {
+      m3dStepIdx = stepIdx;
+      const list = ALL_3D_MODELS[m3dGrade];
+      const item = list[m3dTopicIdx];
+      const step = item.steps[stepIdx];
+      document.getElementById('m3d-step-name').textContent = step.name;
+      document.getElementById('m3d-step-desc').textContent = step.desc;
+      document.getElementById('m3d-step-tip').textContent = step.tip;
+
+      document.querySelectorAll('.m3d-step-btn').forEach((b, i) => {
+        b.className = i === stepIdx
+          ? 'm3d-step-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400'
+          : 'm3d-step-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700 hover:bg-stone-800';
+      });
+
+      if (item.type === 'bachdang') {
+        if (m3dDynamicRefs.water) { m3dDynamicRefs.water.position.y = stepIdx === 0 ? 0.95 : 0.12; m3dDynamicRefs.water.scale.y = stepIdx === 0 ? 1.1 : 0.25; }
+        if (m3dDynamicRefs.enemy) m3dDynamicRefs.enemy.position.y = stepIdx === 0 ? 0.3 : -0.45;
+        if (m3dDynamicRefs.g3) m3dDynamicRefs.g3.visible = stepIdx >= 2;
+      } else {
+        if (m3dDynamicRefs.g1) m3dDynamicRefs.g1.visible = true;
+        if (m3dDynamicRefs.g2) m3dDynamicRefs.g2.visible = stepIdx >= 1;
+        if (m3dDynamicRefs.g3) m3dDynamicRefs.g3.visible = stepIdx >= 2;
+      }
+    }
+
+    function selectModelGradeAndTopic(grade, topicIdx = 0) {
+      m3dGrade = grade;
+      const list = ALL_3D_MODELS[grade];
+      m3dTopicIdx = Math.max(0, Math.min(topicIdx, list.length - 1));
+
+      document.querySelectorAll('.model-grade-btn').forEach(b => {
+        const active = b.getAttribute('data-model') === grade;
+        b.className = active
+          ? 'model-grade-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white transition'
+          : 'model-grade-btn px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition';
+      });
+
+      const sel = document.getElementById('m3d-topic-select');
+      sel.innerHTML = list.map((m, idx) => `<option value="${idx}" ${idx === m3dTopicIdx ? 'selected' : ''}>${idx + 1}. ${m.title}</option>`).join('');
+
+      const item = list[m3dTopicIdx];
+      document.getElementById('m3d-badge').textContent = item.badge;
+      document.getElementById('m3d-title').textContent = item.title;
+      document.getElementById('m3d-legend').innerHTML = item.legend.map(([c, t]) =>
+        `<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:${c}"></span><span>${t}</span></div>`
+      ).join('');
+
+      const sw = document.getElementById('m3d-steps-wrap');
+      sw.innerHTML = '';
+      item.steps.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'm3d-step-btn';
+        b.textContent = `Bước ${i + 1}`;
+        b.addEventListener('click', () => applyModelStep(i));
+        sw.appendChild(b);
+      });
+
+      if (m3dRoot) {
+        buildModelGeometry(item.type);
+        applyModelStep(0);
+      }
+    }
+
+        // --- Init ---
+    window.addEventListener('load', () => {
+      if (window.lucide) lucide.createIcons();
+      renderCurriculum();
+      initTimelineGame();
+
+      document.getElementById('tab-curriculum').addEventListener('click', () => switchTab('curriculum'));
+      document.getElementById('quick-go-models').addEventListener('click', () => switchTab('models'));
+      document.getElementById('quick-go-composer').addEventListener('click', () => switchTab('composer'));
+      document.getElementById('quick-go-exam').addEventListener('click', () => switchTab('exam'));
+      document.getElementById('quick-go-games').addEventListener('click', () => switchTab('games'));
+      document.getElementById('tab-composer').addEventListener('click', () => switchTab('composer'));
+      document.getElementById('tab-exam').addEventListener('click', () => switchTab('exam'));
+      document.getElementById('tab-games').addEventListener('click', () => switchTab('games'));
+      document.getElementById('tab-models').addEventListener('click', () => switchTab('models'));
+      document.querySelectorAll('.model-grade-btn').forEach(b => b.addEventListener('click', () => selectModelGradeAndTopic(b.getAttribute('data-model'), 0)));
+      document.getElementById('m3d-topic-select').addEventListener('change', (e) => selectModelGradeAndTopic(m3dGrade, parseInt(e.target.value, 10)));
+      document.getElementById('m3d-cam-overview').addEventListener('click', () => { m3dCam.theta = 0.7; m3dCam.phi = 0.9; m3dCam.radius = 38; updateM3DCam(); });
+      document.getElementById('m3d-cam-top').addEventListener('click', () => { m3dCam.theta = 0; m3dCam.phi = 0.22; m3dCam.radius = 42; updateM3DCam(); });
+      document.getElementById('m3d-toggle-spin').addEventListener('click', () => { m3dAutoSpin = !m3dAutoSpin; });
+      document.getElementById('m3d-autoplay').addEventListener('click', () => { let s = 0; applyModelStep(0); const iv = setInterval(() => { s++; if (s >= 3) clearInterval(iv); else applyModelStep(s); }, 1600); });
+      document.getElementById('tab-analytics').addEventListener('click', () => switchTab('analytics'));
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        soundOn = !soundOn;
+        document.getElementById('sound-icon').setAttribute('data-lucide', soundOn ? 'volume-2' : 'volume-x');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.querySelectorAll('.grade-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          currentGradeView = p.getAttribute('data-grade');
+          document.querySelectorAll('.grade-pill').forEach(x => {
+            x.className = x === p
+              ? 'grade-pill px-4 py-2 rounded-xl text-sm font-bold bg-amber-700 text-white transition'
+              : 'grade-pill px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+          });
+          renderCurriculum();
+        });
+      });
+
+      document.getElementById('bank-filter-grade').addEventListener('change', renderComposerQuestions);
+      document.getElementById('bank-search-input').addEventListener('input', renderComposerQuestions);
+      document.getElementById('btn-open-add-q-modal').addEventListener('click', () => openQuestionModal(null));
+      document.getElementById('btn-close-q-modal').addEventListener('click', () => document.getElementById('modal-q-editor').classList.add('hidden'));
+      document.getElementById('btn-cancel-q-modal').addEventListener('click', () => document.getElementById('modal-q-editor').classList.add('hidden'));
+
+      document.getElementById('form-q-editor').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-q-id').value;
+        const obj = {
+          id: editId || ('q_' + Date.now()),
+          grade: document.getElementById('edit-q-grade').value,
+          level: document.getElementById('edit-q-level').value,
+          topic: document.getElementById('edit-q-topic').value.trim(),
+          text: document.getElementById('edit-q-text').value.trim(),
+          options: [
+            document.getElementById('edit-q-opt0').value.trim(),
+            document.getElementById('edit-q-opt1').value.trim(),
+            document.getElementById('edit-q-opt2').value.trim(),
+            document.getElementById('edit-q-opt3').value.trim()
+          ],
+          correct: parseInt(document.getElementById('edit-q-correct').value, 10),
+          explanation: document.getElementById('edit-q-exp').value.trim()
+        };
+        if (editId) {
+          questions = questions.map(q => q.id === editId ? obj : q);
+          toast('Đã cập nhật câu hỏi!', 'success');
+        } else {
+          questions.unshift(obj);
+          toast('Đã thêm câu hỏi mới!', 'success');
+        }
+        saveLS(LS_KEYS.QUESTIONS, questions);
+        document.getElementById('modal-q-editor').classList.add('hidden');
+        renderComposerQuestions();
+      });
+
+      document.getElementById('btn-auto-pick').addEventListener('click', () => {
+        const g = document.getElementById('exam-grade-input').value;
+        const pool = g === 'ALL' ? questions : questions.filter(q => q.grade === g);
+        const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+        composerSelectedIds = new Set(picked.map(q => q.id));
+        document.getElementById('selected-q-count').textContent = composerSelectedIds.size;
+        renderComposerQuestions();
+        toast(`Đã chọn ngẫu nhiên ${composerSelectedIds.size} câu hỏi.`);
+      });
+
+      document.getElementById('btn-new-exam-mode').addEventListener('click', () => {
+        editingExamId = null;
+        document.getElementById('exam-form-title').textContent = 'Soạn đề thi mới';
+        document.getElementById('btn-new-exam-mode').classList.add('hidden');
+        document.getElementById('exam-title-input').value = '';
+        composerSelectedIds.clear();
+        document.getElementById('selected-q-count').textContent = '0';
+        renderComposerQuestions();
+      });
+
+      document.getElementById('btn-save-exam').addEventListener('click', () => {
+        const title = document.getElementById('exam-title-input').value.trim();
+        if (!title) { toast('Vui lòng nhập tên đề thi.', 'warn'); return; }
+        if (composerSelectedIds.size === 0) { toast('Hãy chọn ít nhất 1 câu hỏi cho đề thi.', 'warn'); return; }
+        const examObj = {
+          id: editingExamId || ('ex_' + Date.now()),
+          title,
+          grade: document.getElementById('exam-grade-input').value,
+          time: parseInt(document.getElementById('exam-time-input').value, 10),
+          questionIds: Array.from(composerSelectedIds)
+        };
+        if (editingExamId) {
+          savedExams = savedExams.map(x => x.id === editingExamId ? examObj : x);
+          toast('Đã cập nhật đề thi!', 'success');
+        } else {
+          savedExams.unshift(examObj);
+          toast('Đã lưu đề thi mới!', 'success');
+        }
+        saveLS(LS_KEYS.EXAMS, savedExams);
+        editingExamId = null;
+        document.getElementById('exam-form-title').textContent = 'Soạn đề thi mới';
+        document.getElementById('btn-new-exam-mode').classList.add('hidden');
+        document.getElementById('exam-title-input').value = '';
+        composerSelectedIds.clear();
+        document.getElementById('selected-q-count').textContent = '0';
+        renderSavedExams();
+        renderComposerQuestions();
+      });
+
+      document.getElementById('btn-close-export').addEventListener('click', () => document.getElementById('modal-export-exam').classList.add('hidden'));
+      document.getElementById('btn-copy-exam-text').addEventListener('click', () => {
+        const ta = document.getElementById('export-exam-textarea');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).catch(() => { ta.select(); document.execCommand('copy'); });
+        } else {
+          ta.select(); document.execCommand('copy');
+        }
+        toast('Đã sao chép toàn bộ đề thi!', 'success');
+      });
+
+      document.querySelectorAll('.quick-exam-btn').forEach(b => {
+        b.addEventListener('click', () => startQuickExam(b.getAttribute('data-grade')));
+      });
+      document.getElementById('btn-exam-prev').addEventListener('click', () => {
+        if (examCurrentIdx > 0) { examCurrentIdx--; renderExamQuestion(); }
+      });
+      document.getElementById('btn-exam-next').addEventListener('click', () => {
+        if (examCurrentIdx < activeExam.qs.length - 1) { examCurrentIdx++; renderExamQuestion(); }
+      });
+      document.getElementById('btn-submit-exam').addEventListener('click', submitExam);
+      document.getElementById('btn-exit-exam').addEventListener('click', () => {
+        if (examTimerId) clearInterval(examTimerId);
+        renderExamLobby();
+      });
+
+      document.getElementById('btn-mode-battle').addEventListener('click', () => {
+        document.getElementById('game-battle-panel').classList.remove('hidden');
+        document.getElementById('game-timeline-panel').classList.add('hidden');
+      });
+      document.getElementById('btn-mode-timeline').addEventListener('click', () => {
+        document.getElementById('game-battle-panel').classList.add('hidden');
+        document.getElementById('game-timeline-panel').classList.remove('hidden');
+        initTimelineGame();
+      });
+      document.getElementById('btn-start-battle').addEventListener('click', startBattle);
+      document.getElementById('btn-reset-timeline').addEventListener('click', initTimelineGame);
+      document.getElementById('game-grade-select').addEventListener('change', initTimelineGame);
+
+      document.getElementById('btn-clear-stats').addEventListener('click', () => {
+        examHistory = [];
+        saveLS(LS_KEYS.HISTORY, examHistory);
+        renderAnalytics();
+        toast('Đã xóa lịch sử làm bài.');
+      });
+    });
+  </script>
+</body>
+</html>
