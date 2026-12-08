@@ -9,6 +9,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -495,7 +497,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-stone-900">Học sinh đã đăng nhập</h2>
-            <p class="text-sm text-stone-600">Tự động cập nhật liên tục. <span id="tp-online-count" class="font-semibold text-emerald-700"></span></p>
+            <p class="text-sm text-stone-600">Tự động cập nhật liên tục. <span id="tp-online-count" class="font-semibold text-emerald-700"></span><span id="cloud-badge" class="ml-2 text-xs font-semibold"></span></p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-logins" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">Xuất nhật ký đăng nhập (CSV)</button>
@@ -720,6 +722,7 @@
 
     function saveLS(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      if (key === LS_KEYS.STUDENTS) cloudPushStudent();   // đồng bộ lên đám mây
     }
 
 
@@ -729,7 +732,7 @@
     const ADMIN_USER = 'admin';            // Tài khoản admin duy nhất (giáo viên)
     const ADMIN_PASS = 'lichsu123';
     const HEARTBEAT_MS = 10000;            // tự lưu "đang hoạt động" mỗi 10 giây
-    const ONLINE_WINDOW_MS = 35000;        // coi là online nếu hoạt động trong 35 giây
+    const ONLINE_WINDOW_MS = 60000;        // coi là online nếu hoạt động trong 35 giây
     const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // quá 30 phút không hoạt động => tính là đăng nhập mới
 
     let session = null;                    // {role, id, name, className, grade, loginId}
@@ -804,6 +807,128 @@
       return Math.floor(d / 86400) + ' ngày trước';
     }
 
+    // =====================================================================
+    // LƯU TRỮ ĐÁM MÂY (Firebase Firestore) — điểm & đăng nhập về trang admin
+    // Học sinh làm bài ở máy nào, dữ liệu cũng được gửi lên đây; admin xem ở bất kỳ máy nào.
+    // Cách lấy các thông số bên dưới: console.firebase.google.com > Project settings > Your apps > Web app
+    // =====================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyAsoLlN73HRKsqGUqYFUmt3oczx_d_r9fo',
+      authDomain: 'daysu-54261.firebaseapp.com',
+      projectId: 'daysu-54261',
+      storageBucket: 'daysu-54261.firebasestorage.app',
+      messagingSenderId: '11368419342',
+      appId: '1:11368419342:web:83fe82963235d0eee0ec5f'
+    };
+    let cloudDb = null;
+    let _cpLast = 0, _cpTimer = null;
+    let _adminUnsub = [];
+    const cleanObj = o => JSON.parse(JSON.stringify(o));
+    const resultKey = h => (h.ts + '_' + (h.studentId || 'khach')).replace(/[^A-Za-z0-9_]/g, '_');
+
+    function cloudInit() {
+      try {
+        if (!window.firebase || !FIREBASE_CONFIG.projectId || /DÁN/.test(FIREBASE_CONFIG.apiKey)) return;
+        firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+        cloudDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // hàng đợi ghi khi mất mạng
+      } catch (e) { cloudDb = null; console.warn('Firebase init lỗi:', e); }
+    }
+
+    function setCloudBadge(kind, text) {
+      const el = document.getElementById('cloud-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'ml-2 text-xs font-semibold ' + (kind === 'ok' ? 'text-emerald-700' : kind === 'err' ? 'text-red-600' : 'text-amber-700');
+    }
+
+    // Học sinh: gửi hồ sơ (đăng nhập, hoạt động) lên mây — tối đa 1 lần / 20 giây để tiết kiệm lượt ghi
+    function cloudPushStudent(force) {
+      if (!cloudDb || !session || session.role !== 'student') return;
+      const id = session.id;
+      const run = () => {
+        _cpTimer = null; _cpLast = Date.now();
+        const st = loadObj(LS_KEYS.STUDENTS, {})[id];
+        if (st) cloudDb.collection('students').doc(id).set(cleanObj(st)).catch(e => console.warn('cloud push', e));
+      };
+      const wait = 20000 - (Date.now() - _cpLast);
+      if (force || wait <= 0) { if (_cpTimer) clearTimeout(_cpTimer); run(); }
+      else if (!_cpTimer) _cpTimer = setTimeout(run, wait);
+    }
+
+    // Học sinh: gửi kết quả bài thi (mỗi bài một bản ghi, không bao giờ bị ghi đè)
+    function cloudPushResult(h) {
+      if (!cloudDb || !h) return;
+      cloudDb.collection('results').doc(resultKey(h)).set(cleanObj(h)).catch(e => console.warn('cloud result', e));
+    }
+    function cloudSyncMine() {
+      if (!cloudDb || !session || session.role !== 'student') return;
+      loadLS(LS_KEYS.HISTORY, []).filter(h => h.studentId === session.id).forEach(cloudPushResult);
+    }
+
+    // Trước khi đăng nhập: kéo hồ sơ + điểm cũ của học sinh từ mây về (đổi máy vẫn giữ lịch sử)
+    async function cloudPullStudent(id) {
+      if (!cloudDb) return;
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000));
+      try {
+        const snap = await Promise.race([cloudDb.collection('students').doc(id).get(), timeout]);
+        if (snap.exists) {
+          const all = loadObj(LS_KEYS.STUDENTS, {}), c = snap.data(), l = all[id];
+          if (!l || (c.loginCount || 0) >= (l.loginCount || 0)) { all[id] = c; localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(all)); }
+        }
+        const rs = await Promise.race([cloudDb.collection('results').where('studentId', '==', id).get(), timeout]);
+        const cur = loadLS(LS_KEYS.HISTORY, []);
+        const seen = new Set(cur.map(resultKey));
+        rs.forEach(d => { const h = d.data(); if (!seen.has(resultKey(h))) cur.push(h); });
+        cur.sort((a, b) => b.ts - a.ts);
+        localStorage.setItem(LS_KEYS.HISTORY, JSON.stringify(cur));
+        examHistory = cur;
+      } catch (e) { console.warn('cloud pull', e); }
+    }
+
+    // Admin: lắng nghe thời gian thực — học sinh vừa đăng nhập / nộp bài là thấy ngay
+    function cloudRefreshUI() { try { renderTeacherPanel(); liveRefreshAnalytics(); } catch (e) {} }
+    function cloudStartAdminListen() {
+      if (!cloudDb) { setCloudBadge('warn', '⚠ Chưa kết nối đám mây — dữ liệu chỉ lưu trên máy này'); return; }
+      if (_adminUnsub.length) return;
+      setCloudBadge('warn', '☁ Đang kết nối…');
+      const onErr = (e) => { console.warn(e); setCloudBadge('err', '⚠ Lỗi đám mây: ' + (e.code === 'permission-denied' ? 'chưa mở quyền (Rules) trong Firestore' : (e.code || 'không rõ'))); };
+      // Đẩy dữ liệu cũ đang có trên máy này lên mây (không ghi đè dữ liệu đã có)
+      loadLS(LS_KEYS.HISTORY, []).forEach(cloudPushResult);
+      Object.values(loadObj(LS_KEYS.STUDENTS, {})).forEach(st => {
+        const ref = cloudDb.collection('students').doc(st.id);
+        ref.get().then(d => { if (!d.exists) ref.set(cleanObj(st)); }).catch(() => {});
+      });
+      _adminUnsub.push(cloudDb.collection('students').onSnapshot(snap => {
+        const all = {};
+        snap.forEach(d => { const v = d.data(); all[v.id || d.id] = v; });
+        localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(all));
+        setCloudBadge('ok', '☁ Đã lưu đám mây');
+        cloudRefreshUI();
+      }, onErr));
+      _adminUnsub.push(cloudDb.collection('results').onSnapshot(snap => {
+        const arr = [];
+        snap.forEach(d => arr.push(d.data()));
+        arr.sort((a, b) => b.ts - a.ts);
+        localStorage.setItem(LS_KEYS.HISTORY, JSON.stringify(arr));
+        examHistory = arr;
+        setCloudBadge('ok', '☁ Đã lưu đám mây');
+        cloudRefreshUI();
+      }, onErr));
+    }
+
+    async function cloudDeleteAll(name) {
+      if (!cloudDb) return;
+      try {
+        const docs = (await cloudDb.collection(name).get()).docs;
+        for (let i = 0; i < docs.length; i += 400) {
+          const b = cloudDb.batch();
+          docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+          await b.commit();
+        }
+      } catch (e) { console.warn('cloud delete', e); toast('Không xóa được dữ liệu trên đám mây.', 'warn'); }
+    }
+
     // --- Tạo bản ghi cho MỖI lần đăng nhập ---
     function startStudentLogin(profile) {
       const id = makeStudentId(profile.name, profile.className);
@@ -825,6 +950,7 @@
       saveLS(LS_KEYS.STUDENTS, all);
       session = { role: 'student', id, name: st.name, className: st.className, grade: st.grade, loginId };
       saveLS(LS_KEYS.SESSION, session);
+      cloudPushStudent(true);
     }
 
     // --- Cập nhật liên tục (heartbeat) ---
@@ -872,6 +998,7 @@
           st.currentExam = null;
           pushAct(st, 'logout', 'Đăng xuất');
         });
+        cloudPushStudent(true);
       }
       session = null;
       try { localStorage.removeItem(LS_KEYS.SESSION); sessionStorage.removeItem(LS_KEYS.SESSION); } catch (e) {}
@@ -973,6 +1100,7 @@
       document.getElementById('user-chip').classList.remove('hidden');
       document.getElementById('modal-login').classList.add('hidden');
       document.getElementById('welcome-screen').classList.add('hidden');
+      if (isT) cloudStartAdminListen(); else cloudSyncMine();
       document.getElementById('analytics-subtitle').textContent = isT
         ? 'Tổng hợp điểm số và hoạt động của tất cả học sinh trên thiết bị này.'
         : 'Điểm số các bài thi bạn đã nộp.';
@@ -1100,11 +1228,12 @@
     }
 
     function initAuth() {
+      cloudInit();
       buildDrum();
       document.getElementById('btn-enter-class').addEventListener('click', enterLogin);
       document.querySelectorAll('.role-btn').forEach(b => b.addEventListener('click', () => setLoginRole(b.getAttribute('data-role'))));
 
-      document.getElementById('form-login').addEventListener('submit', (e) => {
+      document.getElementById('form-login').addEventListener('submit', async (e) => {
         e.preventDefault();
         let name = document.getElementById('login-name').value.trim().replace(/\s+/g, ' ');
         if (loginRole === 'teacher') {
@@ -1118,6 +1247,9 @@
           if (name.length < 2) { toast('Vui lòng nhập họ và tên.', 'warn'); return; }
           const className = document.getElementById('login-class').value.trim().toUpperCase();
           if (!className) { toast('Vui lòng nhập tên lớp.', 'warn'); return; }
+          const btn = e.submitter;
+          if (btn) btn.disabled = true;
+          try { await cloudPullStudent(makeStudentId(name, className)); } finally { if (btn) btn.disabled = false; }
           startStudentLogin({ name, className, grade: document.getElementById('login-grade').value });
         }
         applySessionUI();
@@ -1131,6 +1263,7 @@
       document.getElementById('btn-clear-students').addEventListener('click', () => {
         if (!confirm('Xóa toàn bộ danh sách và nhật ký đăng nhập của học sinh?')) return;
         saveLS(LS_KEYS.STUDENTS, {});
+        cloudDeleteAll('students');
         renderTeacherPanel();
         toast('Đã xóa danh sách học sinh.');
       });
@@ -1139,7 +1272,7 @@
       setInterval(() => touchSession(), HEARTBEAT_MS);
       setInterval(liveRefreshAnalytics, 3000);
       document.addEventListener('visibilitychange', () => touchSession());
-      window.addEventListener('pagehide', () => touchSession());
+      window.addEventListener('pagehide', () => { touchSession(); cloudPushStudent(true); });
       window.addEventListener('storage', (e) => {
         if (e.key === LS_KEYS.STUDENTS || e.key === LS_KEYS.HISTORY) liveRefreshAnalytics();
       });
@@ -1589,11 +1722,13 @@
         score: score10
       });
       saveLS(LS_KEYS.HISTORY, examHistory);
+      cloudPushResult(examHistory[0]);
       clearDraft();
       touchSession(st => {
         st.currentExam = null;
         pushAct(st, 'exam_submit', `Nộp bài: ${activeExam.title} — ${score10}/10 (${correctCount}/${activeExam.qs.length} câu đúng)`);
       });
+      cloudPushStudent(true);
 
       if (score10 >= 7 && typeof confetti === 'function') confetti({ particleCount: 70, spread: 60 });
       toast(`Hoàn thành! Điểm của bạn: ${score10}/10 (${correctCount}/${activeExam.qs.length} câu đúng)`, 'success');
@@ -2382,6 +2517,7 @@
         examHistory = loadLS(LS_KEYS.HISTORY, []);
         examHistory = isT ? [] : examHistory.filter(h => h.studentId !== (session && session.id));
         saveLS(LS_KEYS.HISTORY, examHistory);
+        if (isT) cloudDeleteAll('results');
         renderAnalytics();
         toast('Đã xóa lịch sử làm bài.');
       });
