@@ -120,6 +120,9 @@
         <button id="tab-exam" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Thi thử</span>
         </button>
+        <button id="tab-hsg" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i><span>Ôn HSG</span>
+        </button>
         <button id="tab-games" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 transition">
           <i data-lucide="gamepad-2" class="w-4 h-4"></i><span>Trò chơi</span>
         </button>
@@ -145,7 +148,7 @@
     <div class="welcome-frame"></div>
     <div class="relative min-h-full max-w-6xl mx-auto px-8 py-12 md:py-8 grid md:grid-cols-2 items-center gap-8 md:gap-12">
       <div class="welcome-copy order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start gap-6">
-        <h1 class="welcome-title">Chào mừng các em đến với Lớp Sử cô Xuân</h1>
+        <h1 class="welcome-title">Chào mừng các em đến với lớp Sử cô Xuân</h1>
         <p class="welcome-lead">Lịch sử 10, 11, 12 theo sách Kết nối tri thức với cuộc sống. Cùng cô học bài, thi thử, chơi trò chơi và xoay các mô hình 3D để hiểu lịch sử thật vui.</p>
         <button id="btn-enter-class" type="button" class="welcome-btn">Vào lớp học</button>
       </div>
@@ -160,8 +163,8 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200">
       <div class="text-center space-y-1">
         <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-6 h-6 text-amber-700"></i></div>
-        <h2 class="text-lg font-bold text-stone-900">Đăng nhập vào Lớp Sử cô Xuân</h2>
-        <p class="text-xs text-stone-500">Mỗi em đăng nhập bằng tài khoản Google (Gmail) của riêng mình để không ai mạo danh được.</p>
+        <h2 class="text-lg font-bold text-stone-900">Đăng nhập vào lớp Sử cô Xuân</h2>
+        <p class="text-xs text-stone-500">Mỗi em đăng nhập bằng tài khoản Google (Gmail) của riêng mình để không ai mạo danh được. Giáo viên không cần Gmail.</p>
       </div>
 
       <div id="login-step-google" class="space-y-3">
@@ -443,6 +446,19 @@
           <div id="tl-events" class="space-y-2"></div>
         </div>
       </div>
+    </section>
+
+    <!-- 4A. ÔN HỌC SINH GIỎI (KHỐI 10, 11, 12) -->
+    <section id="view-hsg" class="hidden space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-wrap items-center justify-between gap-4" style="background:linear-gradient(125deg,#1e1b4b 0%,#7c2d12 62%,#b45309 100%)">
+        <div class="max-w-2xl">
+          <div class="text-xs font-semibold text-amber-300 mb-1">Bồi dưỡng học sinh giỏi • Lớp 10 – 11 – 12</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Ôn học sinh giỏi Lịch sử</h2>
+          <p class="text-sm text-amber-100/90 mt-1">Chuyên đề nâng cao, câu hỏi tự luận kèm gợi ý dàn ý, trắc nghiệm vận dụng cao và kĩ năng làm bài cho cả 3 khối.</p>
+        </div>
+        <div id="hsg-grade-pills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+      <div id="hsg-root" class="space-y-6"></div>
     </section>
 
     <!-- 4B. 3D MODELS HUB (LỚP 10, 11, 12) -->
@@ -1477,8 +1493,102 @@
       }
     }
 
+
+    // --- Ôn học sinh giỏi (HSG) – khối 10, 11, 12 ---
+    // Muốn thêm nội dung: bổ sung phần tử vào HSG_TOPICS (chuyên đề) hoặc HSG_QUESTIONS (trắc nghiệm).
+    const HSG_TOPICS = {
+      '10': [
+        { t: 'Văn minh cổ đại: so sánh phương Đông và phương Tây', k: ['Cơ sở tự nhiên: đại hà (Ai Cập, Lưỡng Hà, Ấn Độ, Trung Hoa) ↔ biển, đảo, đất hẹp (Hy Lạp, La Mã)', 'Nhà nước: quân chủ chuyên chế ↔ chiếm hữu nô lệ, dân chủ chủ nô ở Aten', 'Thành tựu: lịch, chữ viết, toán học, kiến trúc ↔ triết học, khoa học, sử thi, Ô-lim-pích'], e: 'So sánh đặc điểm văn minh phương Đông và phương Tây cổ đại; giải thích nguyên nhân của sự khác biệt.', g: 'Điều kiện tự nhiên → kinh tế (nông nghiệp ↔ thủ công, thương nghiệp) → nhà nước → văn hóa. Mỗi ý nêu 1–2 thành tựu tiêu biểu, kết luận về giá trị chung của nhân loại.' },
+        { t: 'Văn minh Đại Việt', k: ['Nhà nước quân chủ tập quyền thời Lý – Trần – Lê sơ', 'Pháp luật: Hình thư (1042), Quốc triều hình luật', 'Giáo dục, khoa cử: Văn Miếu (1070), Quốc Tử Giám (1076), bia tiến sĩ', 'Tư tưởng, tôn giáo: Phật, Nho, Đạo hòa quyện'], e: 'Phân tích những thành tựu tiêu biểu của văn minh Đại Việt và ý nghĩa đối với nền độc lập, tự chủ của dân tộc.', g: 'Chính trị – pháp luật → giáo dục – khoa cử → văn hóa, tư tưởng, nghệ thuật. Nhấn mạnh tính kế thừa và bản sắc riêng; liên hệ giá trị di sản hôm nay.' },
+        { t: 'Các cuộc cách mạng công nghiệp', k: ['Lần 1 (thế kỉ XVIII – XIX): máy hơi nước, cơ khí hóa', 'Lần 2 (cuối XIX – đầu XX): điện, động cơ đốt trong, dây chuyền hàng loạt', 'Lần 3 (từ giữa XX): điện tử, tự động hóa, tin học', 'Lần 4 (từ đầu XXI): AI, IoT, dữ liệu lớn'], e: 'Đánh giá tác động tích cực và tiêu cực của các cuộc cách mạng công nghiệp; liên hệ với Việt Nam hiện nay.', g: 'Nêu đặc trưng từng lần → tác động (năng suất, đô thị hóa, giai cấp mới; ô nhiễm, phân hóa giàu nghèo) → cơ hội, thách thức và định hướng cho Việt Nam.' }
+      ],
+      '11': [
+        { t: 'Cách mạng tư sản và sự phát triển của chủ nghĩa tư bản', k: ['Cách mạng Anh, Mỹ (Tuyên ngôn Độc lập 1776), Pháp (Tuyên ngôn Nhân quyền và Dân quyền 1789)', 'Tiêu chí so sánh: nhiệm vụ, lãnh đạo, lực lượng, kết quả, tính triệt để', 'Chuyển từ tự do cạnh tranh sang độc quyền (chủ nghĩa đế quốc)'], e: 'So sánh cách mạng tư sản Anh, Mỹ, Pháp. Vì sao cách mạng Pháp được coi là triệt để nhất?', g: 'Lập bảng so sánh theo tiêu chí; trọng tâm Pháp: quần chúng đông đảo, lật đổ quân chủ, xóa bỏ cơ bản quan hệ phong kiến, giải quyết ruộng đất cho nông dân.' },
+        { t: 'Nghệ thuật quân sự trong các cuộc chiến tranh bảo vệ Tổ quốc', k: ['Lấy ít địch nhiều, lấy yếu chống mạnh, “vườn không nhà trống”', 'Chọn địa bàn quyết chiến: Như Nguyệt, Bạch Đằng, Chi Lăng – Xương Giang, Rạch Gầm – Xoài Mút, Ngọc Hồi – Đống Đa', 'Kết hợp đánh và đàm, tiến công quân sự với binh vận, ngoại giao'], e: 'Phân tích nghệ thuật quân sự của nhà Trần trong ba lần kháng chiến chống Mông – Nguyên.', g: 'Tư tưởng chiến lược (toàn dân, đoàn kết) → chiến thuật (rút lui chiến lược, phản công đúng thời cơ) → trận quyết chiến Bạch Đằng 1288 → bài học.' },
+        { t: 'Các cuộc cải cách lớn trong lịch sử Việt Nam', k: ['Hồ Quý Ly (1400): tiền giấy, hạn điền, hạn nô, cải cách giáo dục, chữ Nôm', 'Lê Thánh Tông: hoàn chỉnh bộ máy nhà nước, 13 đạo thừa tuyên, luật Hồng Đức', 'Minh Mạng: cải cách hành chính, chia tỉnh, tập quyền cao độ'], e: 'Đánh giá ý nghĩa và hạn chế của cải cách Hồ Quý Ly; rút ra bài học lịch sử.', g: 'Nội dung theo lĩnh vực → mặt tích cực (tiến bộ, chấn hưng đất nước) → hạn chế (chưa được lòng dân, chưa kết hợp chuẩn bị chống Minh) → bài học dựa vào dân.' }
+      ],
+      '12': [
+        { t: 'Trật tự thế giới và ASEAN', k: ['Trật tự hai cực I-an-ta (1945 – 1991): đối đầu Mỹ – Liên Xô, Chiến tranh lạnh', 'Sau 1991: xu thế đa cực, toàn cầu hóa, cạnh tranh chiến lược', 'ASEAN thành lập 8/8/1967 tại Băng Cốc; Cộng đồng ASEAN hình thành 31/12/2015'], e: 'Phân tích tác động của sự sụp đổ Trật tự hai cực I-an-ta đến quan hệ quốc tế và đến Việt Nam.', g: 'Nguyên nhân sụp đổ → xu thế mới (hòa bình, hợp tác, đa cực) → thời cơ và thách thức với Việt Nam, vai trò của ASEAN.' },
+        { t: 'Kháng chiến chống Pháp và chống Mỹ (1945 – 1975)', k: ['Chống Pháp: Việt Bắc 1947, Biên giới 1950, Điện Biên Phủ 1954, Hiệp định Giơ-ne-vơ', 'Chống Mỹ: Mậu Thân 1968, “Điện Biên Phủ trên không” 12/1972, Hiệp định Pa-ri 27/1/1973, Chiến dịch Hồ Chí Minh 1975', 'Nguyên nhân thắng lợi và bài học kinh nghiệm'], e: 'So sánh hai cuộc kháng chiến về nguyên nhân thắng lợi và ý nghĩa lịch sử; rút ra bài học.', g: 'Điểm giống (Đảng lãnh đạo, toàn dân, đoàn kết quốc tế) – điểm khác (kẻ thù, tương quan, phương thức kết thúc) – ý nghĩa dân tộc và thời đại – bài học hôm nay.' },
+        { t: 'Công cuộc Đổi mới và hội nhập quốc tế', k: ['Đại hội VI (12/1986): đổi mới toàn diện, lấy đổi mới kinh tế làm trọng tâm', 'Hội nhập: bình thường hóa quan hệ với Mỹ và gia nhập ASEAN (1995), gia nhập WTO (2007)', 'Bài học: kiên định mục tiêu độc lập dân tộc gắn với CNXH, dựa vào dân, kết hợp sức mạnh dân tộc và thời đại'], e: 'Chứng minh Đổi mới là sự lựa chọn tất yếu; nêu thành tựu và bài học kinh nghiệm.', g: 'Bối cảnh khủng hoảng và xu thế thế giới → chủ trương Đại hội VI → thành tựu kinh tế, chính trị, đối ngoại → bài học.' }
+      ]
+    };
+
+    const HSG_QUESTIONS = [
+      { id: 'hsg10_1', grade: '10', level: 'Vận dụng cao', topic: 'HSG 10 – Văn minh cổ đại', text: 'Điểm khác biệt căn bản về thể chế nhà nước giữa Ai Cập cổ đại và Hy Lạp cổ đại (Aten) là gì?', options: ['Ai Cập theo chế độ dân chủ, Aten theo chế độ quân chủ', 'Ai Cập là quân chủ chuyên chế do vua (Pha-ra-ông) nắm quyền tối cao; Aten là dân chủ chủ nô với Đại hội công dân', 'Cả hai đều là cộng hòa tư sản', 'Cả hai đều do tăng lữ trực tiếp cai trị'], correct: 1, explanation: 'Ai Cập cổ đại là nhà nước quân chủ chuyên chế; Aten là nền dân chủ chủ nô, quyền lực thuộc công dân nam trưởng thành, còn phụ nữ và nô lệ bị loại trừ.' },
+      { id: 'hsg10_2', grade: '10', level: 'Vận dụng', topic: 'HSG 10 – Văn minh Đại Việt', text: 'Việc xây dựng Văn Miếu (1070) và Quốc Tử Giám (1076) phản ánh điều gì về văn minh Đại Việt?', options: ['Phật giáo bị xóa bỏ hoàn toàn', 'Nhà nước coi trọng giáo dục, đào tạo nhân tài để xây dựng bộ máy quân chủ tập quyền', 'Đây chủ yếu là công trình tôn giáo của người Chăm', 'Mục đích chính là huấn luyện thủy quân'], correct: 1, explanation: 'Văn Miếu – Quốc Tử Giám cho thấy nhà Lý đề cao Nho học, giáo dục, khoa cử trong xây dựng nhà nước tập quyền; Phật giáo vẫn giữ vai trò quan trọng.' },
+      { id: 'hsg10_3', grade: '10', level: 'Vận dụng cao', topic: 'HSG 10 – Cách mạng công nghiệp', text: 'Đặc trưng nào phân biệt rõ nhất Cách mạng công nghiệp lần thứ ba với lần thứ hai?', options: ['Sử dụng điện năng và dây chuyền sản xuất hàng loạt', 'Tự động hóa sản xuất dựa trên điện tử và công nghệ thông tin', 'Dùng máy hơi nước thay sức người', 'Kết nối vạn vật và trí tuệ nhân tạo'], correct: 1, explanation: 'Lần 2 gắn với điện năng và dây chuyền; lần 3 gắn với điện tử, tin học và tự động hóa; lần 1 là máy hơi nước; lần 4 là AI, IoT.' },
+      { id: 'hsg10_4', grade: '10', level: 'Vận dụng', topic: 'HSG 10 – Văn minh Chăm-pa', text: 'Điều nào cho thấy văn minh Chăm-pa chịu ảnh hưởng của Ấn Độ nhưng vẫn mang bản sắc riêng?', options: ['Chỉ sao chép nguyên vẹn chữ viết và kiến trúc Ấn Độ', 'Tiếp thu Hin-đu giáo, chữ Phạn nhưng sáng tạo chữ Chăm cổ và xây tháp Chăm mang phong cách bản địa', 'Hoàn toàn đóng cửa, không giao lưu bên ngoài', 'Chỉ chịu ảnh hưởng của Trung Hoa'], correct: 1, explanation: 'Chăm-pa tiếp thu có chọn lọc văn hóa Ấn Độ rồi bản địa hóa, thể hiện ở chữ Chăm cổ, đền tháp, điêu khắc.' },
+
+      { id: 'hsg11_1', grade: '11', level: 'Vận dụng cao', topic: 'HSG 11 – Cách mạng tư sản', text: 'Nguyên nhân chủ yếu khiến cách mạng tư sản Pháp 1789 triệt để hơn cách mạng Anh và Mỹ là gì?', options: ['Giai cấp tư sản Pháp không cần liên minh với ai', 'Quần chúng tham gia đông đảo, lật đổ quân chủ, xóa bỏ cơ bản quan hệ phong kiến và giải quyết vấn đề ruộng đất', 'Nước Pháp không có vua', 'Pháp đã đánh bại Anh trước đó'], correct: 1, explanation: 'Cách mạng Pháp dựa vào sức mạnh quần chúng, thủ tiêu chế độ quân chủ chuyên chế và tàn dư phong kiến, nên được coi là cuộc cách mạng tư sản triệt để nhất.' },
+      { id: 'hsg11_2', grade: '11', level: 'Vận dụng', topic: 'HSG 11 – Cách mạng tư sản', text: 'Ý nghĩa tư tưởng tiến bộ nổi bật của Tuyên ngôn Độc lập của Mỹ (1776) là gì?', options: ['Quy định chế độ quân chủ lập hiến', 'Khẳng định quyền tự nhiên của con người (sống, tự do, mưu cầu hạnh phúc) và quyền lật đổ chính phủ vi phạm các quyền ấy', 'Xóa bỏ chế độ nô lệ trên toàn nước Mỹ', 'Tuyên bố 13 thuộc địa vẫn thuộc Anh'], correct: 1, explanation: 'Tuyên ngôn nêu rõ các quyền tự nhiên của con người và quyền của nhân dân thay đổi chính phủ; chế độ nô lệ khi đó vẫn tồn tại.' },
+      { id: 'hsg11_3', grade: '11', level: 'Vận dụng cao', topic: 'HSG 11 – Chiến tranh bảo vệ Tổ quốc', text: 'Trong kháng chiến chống Mông – Nguyên, kế sách “vườn không nhà trống” nhằm mục đích chính nào?', options: ['Nhường đất cho quân địch lâu dài', 'Làm địch thiếu lương thực, suy yếu rồi chuyển sang phản công', 'Đưa dân chạy sang Chăm-pa lánh nạn', 'Tránh giao chiến vĩnh viễn'], correct: 1, explanation: 'Rút lui chiến lược, thanh dã khiến quân địch xa hậu phương, thiếu lương thực, tạo điều kiện để quân dân nhà Trần phản công đúng thời cơ.' },
+      { id: 'hsg11_4', grade: '11', level: 'Vận dụng', topic: 'HSG 11 – Cải cách', text: 'Chính sách hạn điền, hạn nô của Hồ Quý Ly nhằm mục đích gì?', options: ['Khuyến khích quý tộc mua thêm ruộng đất', 'Hạn chế ruộng đất và nô tì của quý tộc, địa chủ để tăng nguồn thu và sức mạnh nhà nước', 'Xóa bỏ hoàn toàn sở hữu tư nhân', 'Chia đều ruộng cho mọi người dân'], correct: 1, explanation: 'Hạn điền, hạn nô làm giảm thế lực kinh tế của tầng lớp quý tộc, tăng ruộng đất và nhân lực do nhà nước quản lí.' },
+
+      { id: 'hsg12_1', grade: '12', level: 'Vận dụng', topic: 'HSG 12 – Trật tự thế giới', text: 'Đặc điểm cốt lõi của Trật tự hai cực I-an-ta là gì?', options: ['Một siêu cường duy nhất chi phối thế giới', 'Thế giới chia thành hai phe do Mỹ và Liên Xô đứng đầu, đối đầu gay gắt nhưng tránh xung đột trực tiếp', 'Các nước nhỏ liên minh chống mọi siêu cường', 'Xu thế đa cực với nhiều trung tâm quyền lực ngang nhau'], correct: 1, explanation: 'Trật tự I-an-ta gắn với Chiến tranh lạnh: đối đầu Mỹ – Liên Xô, chia phe TBCN và XHCN, nhưng tránh chiến tranh trực tiếp giữa hai siêu cường.' },
+      { id: 'hsg12_2', grade: '12', level: 'Vận dụng cao', topic: 'HSG 12 – Kháng chiến chống Mỹ', text: 'Hiệp định Pa-ri (27/1/1973) có ý nghĩa như thế nào đối với cách mạng miền Nam?', options: ['Mỹ ngừng viện trợ cho chính quyền Sài Gòn ngay lập tức', 'Mỹ phải rút quân, công nhận độc lập, chủ quyền, thống nhất, toàn vẹn lãnh thổ của Việt Nam, tạo thời cơ để giải phóng miền Nam', 'Miền Nam trở thành lãnh thổ trung lập vĩnh viễn', 'Chiến tranh chấm dứt hoàn toàn, đất nước thống nhất'], correct: 1, explanation: 'Hiệp định tạo điều kiện thuận lợi cho ta tiến lên giải phóng hoàn toàn miền Nam; chiến tranh chỉ kết thúc với Chiến dịch Hồ Chí Minh (4/1975).' },
+      { id: 'hsg12_3', grade: '12', level: 'Vận dụng cao', topic: 'HSG 12 – Kháng chiến 1945 – 1975', text: 'Nhân tố quyết định hàng đầu bảo đảm thắng lợi của các cuộc kháng chiến giai đoạn 1945 – 1975 là gì?', options: ['Viện trợ quân sự của các nước lớn', 'Sự lãnh đạo đúng đắn của Đảng với đường lối kháng chiến toàn dân, toàn diện, lâu dài, dựa vào sức mình là chính', 'Điều kiện địa hình thuận lợi', 'Sự suy yếu tự nhiên của kẻ thù'], correct: 1, explanation: 'Đường lối đúng đắn của Đảng huy động sức mạnh toàn dân tộc, là nhân tố quyết định; sự ủng hộ quốc tế là nhân tố quan trọng nhưng không phải quyết định.' },
+      { id: 'hsg12_4', grade: '12', level: 'Vận dụng', topic: 'HSG 12 – Đổi mới', text: 'Nguyên nhân sâu xa dẫn đến công cuộc Đổi mới năm 1986 là gì?', options: ['Do áp lực buộc phải gia nhập WTO', 'Khủng hoảng kinh tế – xã hội trầm trọng, mô hình kế hoạch hóa tập trung bao cấp bộc lộ hạn chế, cùng xu thế cải cách của thế giới', 'Do thiên tai kéo dài', 'Do Việt Nam muốn rời khỏi các tổ chức quốc tế'], correct: 1, explanation: 'Cuối thập niên 1970 – 1980, đất nước lâm vào khủng hoảng; yêu cầu thay đổi cơ chế quản lí kết hợp xu thế cải cách của thế giới dẫn tới Đổi mới.' }
+    ];
+
+    const HSG_SKILLS = [
+      ['Phân tích nhận định', 'Giải thích từ khóa → chứng minh bằng sự kiện tiêu biểu → đánh giá (đúng, đủ chưa) → liên hệ.'],
+      ['So sánh', 'Chọn tiêu chí → nêu điểm giống, khác → giải thích nguyên nhân → rút ra nhận xét.'],
+      ['Nguyên nhân – ý nghĩa – bài học', 'Tách nguyên nhân khách quan, chủ quan; chỉ rõ nhân tố quyết định; bài học phải gắn với hiện nay.'],
+      ['Trình bày', 'Mỗi ý có sự kiện, thời gian, nhân vật cụ thể; mở bài nêu vấn đề, kết bài khái quát, không kể lan man.']
+    ];
+
+    let hsgGrade = '10';
+    const HSG_BADGE = { '10': 'bg-amber-100 text-amber-900 border-amber-200', '11': 'bg-emerald-100 text-emerald-900 border-emerald-200', '12': 'bg-indigo-100 text-indigo-900 border-indigo-200' };
+
+    function startHSGExam(grade) {
+      const qs = grade === 'ALL' ? HSG_QUESTIONS.slice() : HSG_QUESTIONS.filter(q => q.grade === grade);
+      launchExam({ title: grade === 'ALL' ? 'Ôn HSG Lịch sử – Tổng hợp 3 khối' : `Ôn HSG Lịch sử ${grade}`, grade, time: Math.max(5, qs.length * 2), qs });
+    }
+
+    function renderHSG() {
+      const pills = document.getElementById('hsg-grade-pills');
+      pills.innerHTML = ['10', '11', '12'].map(g => `<button data-g="${g}" class="hsg-pill px-4 py-2 rounded-xl text-sm font-bold transition ${g === hsgGrade ? 'bg-amber-400 text-stone-950' : 'bg-white/15 text-white hover:bg-white/25'}">Lớp ${g}</button>`).join('');
+      pills.querySelectorAll('.hsg-pill').forEach(b => b.addEventListener('click', () => { hsgGrade = b.getAttribute('data-g'); renderHSG(); }));
+
+      const topics = HSG_TOPICS[hsgGrade] || [];
+      const qn = HSG_QUESTIONS.filter(q => q.grade === hsgGrade).length;
+      const root = document.getElementById('hsg-root');
+      root.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button data-act="grade" class="hsg-act text-left rounded-2xl p-4 bg-gradient-to-br from-amber-700 to-amber-800 text-white shadow-sm hover:shadow-md transition">
+            <div class="text-xs text-amber-200 font-semibold">Luyện đề khối ${hsgGrade}</div><div class="text-sm font-bold">${qn} câu vận dụng, vận dụng cao</div>
+          </button>
+          <button data-act="ALL" class="hsg-act text-left rounded-2xl p-4 bg-gradient-to-br from-indigo-700 to-indigo-800 text-white shadow-sm hover:shadow-md transition">
+            <div class="text-xs text-indigo-200 font-semibold">Tổng hợp</div><div class="text-sm font-bold">Đề HSG cả 3 khối (${HSG_QUESTIONS.length} câu)</div>
+          </button>
+          <div class="rounded-2xl p-4 bg-white border border-stone-200 text-sm text-stone-700"><div class="text-xs font-semibold text-stone-500">Chuyên đề khối ${hsgGrade}</div><div class="font-bold text-stone-900">${topics.length} chuyên đề nâng cao</div></div>
+        </div>
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-stone-900">Chuyên đề nâng cao – Lớp ${hsgGrade}</h3>
+          ${topics.map((t, i) => `
+            <details class="surface-card topic-card rounded-2xl p-4" ${i === 0 ? 'open' : ''}>
+              <summary class="cursor-pointer flex items-center gap-2 text-sm font-bold text-stone-900">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${HSG_BADGE[hsgGrade]}">CĐ ${i + 1}</span>${esc(t.t)}
+              </summary>
+              <div class="mt-3 space-y-3 text-xs text-stone-700 leading-relaxed">
+                <ul class="list-disc pl-4 space-y-1">${t.k.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+                <p class="rounded-xl bg-stone-50 border border-stone-200 p-3"><strong>Đề tự luận:</strong> ${esc(t.e)}</p>
+                <details class="rounded-xl bg-amber-50 border border-amber-200 p-3"><summary class="cursor-pointer font-semibold text-amber-900">Gợi ý dàn ý</summary><p class="mt-2">${esc(t.g)}</p></details>
+              </div>
+            </details>`).join('')}
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-base font-bold text-stone-900 mb-3">Kĩ năng làm bài thi HSG (chung cho 3 khối)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${HSG_SKILLS.map(([a, b]) => `<div class="rounded-xl bg-stone-50 border border-stone-200 p-3 text-xs text-stone-700"><strong class="text-stone-900">${esc(a)}:</strong> ${esc(b)}</div>`).join('')}
+          </div>
+        </div>`;
+      root.querySelectorAll('.hsg-act').forEach(b => b.addEventListener('click', () => startHSGExam(b.getAttribute('data-act') === 'grade' ? hsgGrade : 'ALL')));
+    }
+
     function switchTab(tab) {
-      ['curriculum', 'composer', 'exam', 'games', 'models', 'analytics'].forEach(t => {
+      ['curriculum', 'composer', 'exam', 'hsg', 'games', 'models', 'analytics'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         btn.className = t === tab
@@ -1489,8 +1599,9 @@
       if (tab === 'composer') { renderSavedExams(); renderComposerQuestions(); }
       if (tab === 'exam') renderExamLobby();
       if (tab === 'models') initModels3DView();
+      if (tab === 'hsg') renderHSG();
       if (tab === 'analytics') renderAnalytics();
-      const tabNames = { curriculum: 'Chương trình', composer: 'Soạn & Sửa đề', exam: 'Thi thử', games: 'Trò chơi', models: 'Mô hình 3D', analytics: 'Thống kê' };
+      const tabNames = { curriculum: 'Chương trình', composer: 'Soạn & Sửa đề', exam: 'Thi thử', hsg: 'Ôn HSG', games: 'Trò chơi', models: 'Mô hình 3D', analytics: 'Thống kê' };
       logActivity('tab', 'Mở mục: ' + tabNames[tab]);
     }
 
@@ -2512,6 +2623,7 @@
       document.getElementById('quick-go-exam').addEventListener('click', () => switchTab('exam'));
       document.getElementById('quick-go-games').addEventListener('click', () => switchTab('games'));
       document.getElementById('tab-composer').addEventListener('click', () => switchTab('composer'));
+      document.getElementById('tab-hsg').addEventListener('click', () => switchTab('hsg'));
       document.getElementById('tab-exam').addEventListener('click', () => switchTab('exam'));
       document.getElementById('tab-games').addEventListener('click', () => switchTab('games'));
       document.getElementById('tab-models').addEventListener('click', () => switchTab('models'));
