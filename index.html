@@ -72,6 +72,12 @@
         <button id="btn-sound-toggle" title="Bật/Tắt âm thanh" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 transition">
           <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
+        <div id="user-badge-wrap" class="hidden flex items-center gap-2 pl-2 ml-1 border-l border-white/20">
+          <span id="user-role-badge" class="px-2.5 py-1 rounded-lg bg-white/15 text-amber-100 text-xs font-semibold"></span>
+          <button id="btn-logout" title="Đăng xuất / Đổi tài khoản" class="px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Đăng xuất</span>
+          </button>
+        </div>
       </nav>
     </div>
   </header>
@@ -376,6 +382,57 @@
 
   </main>
 
+  <!-- LOGIN OVERLAY (ADMIN & HỌC SINH) -->
+  <div id="login-overlay" class="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-amber-200 overflow-hidden">
+      <div class="kntt-header p-6 text-white text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center mx-auto">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-amber-300"></i>
+        </div>
+        <h2 class="text-xl font-bold">Lịch Sử THPT – Kết Nối Tri Thức</h2>
+        <p class="text-xs text-amber-100/90">Chọn vai trò để vào hệ thống học tập & giảng dạy</p>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Role Switcher -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-stone-100">
+          <button id="login-role-student" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-amber-800 shadow-sm transition">Học sinh</button>
+          <button id="login-role-admin" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition">Admin / Giáo viên</button>
+        </div>
+
+        <!-- Student Form -->
+        <form id="form-login-student" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Họ và tên học sinh</label>
+            <input id="stu-name-input" type="text" required placeholder="VD: Nguyễn Minh Anh" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Lớp</label>
+            <input id="stu-class-input" type="text" required placeholder="VD: 10A1, 11A2, 12A3" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm shadow transition">Vào học ngay</button>
+          <p class="text-[11px] text-stone-500 text-center">Học sinh được xem bài giảng, làm bài thi thử, chơi trò chơi và xem mô hình 3D.</p>
+        </form>
+
+        <!-- Admin Form -->
+        <form id="form-login-admin" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Tài khoản Giáo viên / Admin</label>
+            <input id="adm-user-input" type="text" required value="admin" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Mật khẩu</label>
+            <input id="adm-pass-input" type="password" required placeholder="Nhập mật khẩu..." class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" />
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
+            Tài khoản mặc định: <strong>admin</strong> • Mật khẩu: <strong>lichsu123</strong>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-bold text-sm shadow transition">Đăng nhập Quản trị (Giáo viên)</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Add / Edit Question -->
   <div id="modal-q-editor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="form-q-editor" class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl border border-stone-200 max-h-[90vh] overflow-y-auto">
@@ -542,8 +599,10 @@
     const LS_KEYS = {
       QUESTIONS: 'kntt_ls_questions_v1',
       EXAMS: 'kntt_ls_exams_v1',
-      HISTORY: 'kntt_ls_history_v1'
+      HISTORY: 'kntt_ls_history_v1',
+      SESSION: 'kntt_ls_session_v1'
     };
+    let currentUser = null;
 
     // --- State ---
     let questions = loadLS(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
@@ -630,6 +689,10 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'composer' && currentUser && currentUser.role !== 'admin') {
+        toast('Chỉ Admin / Giáo viên mới có quyền Soạn & Sửa đề.', 'warn');
+        return;
+      }
       ['curriculum', 'composer', 'exam', 'games', 'models', 'analytics'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
@@ -679,7 +742,7 @@
           <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
             <button class="curr-3d-btn flex-1 py-2 px-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-xs font-semibold transition flex items-center justify-center gap-1" data-key="${modelKey}">Mô hình 3D</button>
             <button class="curr-practice-btn flex-1 py-2 px-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition" data-grade="${currentGradeView}">Thi thử</button>
-            <button class="curr-compose-btn py-2 px-3 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-semibold transition" data-grade="${currentGradeView}">Soạn đề</button>
+            <button class="curr-compose-btn ${currentUser && currentUser.role !== 'admin' ? 'hidden' : ''} py-2 px-3 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-semibold transition" data-grade="${currentGradeView}">Soạn đề</button>
           </div>
         `;
         grid.appendChild(card);
@@ -1596,11 +1659,97 @@
       }
     }
 
-        // --- Init ---
+        // --- Auth & Role Permissions ---
+    function applyRoleUI() {
+      const overlay = document.getElementById('login-overlay');
+      const badgeWrap = document.getElementById('user-badge-wrap');
+      const roleBadge = document.getElementById('user-role-badge');
+      const tabComposer = document.getElementById('tab-composer');
+      const quickComposer = document.getElementById('quick-go-composer');
+      const clearStatsBtn = document.getElementById('btn-clear-stats');
+
+      if (!currentUser) {
+        overlay.classList.remove('hidden');
+        badgeWrap.classList.add('hidden');
+        return;
+      }
+
+      overlay.classList.add('hidden');
+      badgeWrap.classList.remove('hidden');
+      const isAdmin = currentUser.role === 'admin';
+      roleBadge.textContent = isAdmin
+        ? `Admin: ${currentUser.name}`
+        : `HS: ${currentUser.name} (${currentUser.className})`;
+
+      tabComposer.classList.toggle('hidden', !isAdmin);
+      quickComposer.classList.toggle('hidden', !isAdmin);
+      clearStatsBtn.classList.toggle('hidden', !isAdmin);
+      renderCurriculum();
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.SESSION);
+        if (raw) {
+          const u = JSON.parse(raw);
+          if (u && u.role) currentUser = u;
+        }
+      } catch (e) {}
+      applyRoleUI();
+    }
+
+    function saveSession(user) {
+      currentUser = user;
+      try { localStorage.setItem(LS_KEYS.SESSION, JSON.stringify(user)); } catch (e) {}
+      applyRoleUI();
+    }
+
+    // --- Init ---
     window.addEventListener('load', () => {
       if (window.lucide) lucide.createIcons();
-      renderCurriculum();
+      loadSession();
       initTimelineGame();
+
+      // Login Role Tabs & Forms
+      document.getElementById('login-role-student').addEventListener('click', () => {
+        document.getElementById('form-login-student').classList.remove('hidden');
+        document.getElementById('form-login-admin').classList.add('hidden');
+        document.getElementById('login-role-student').className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-amber-800 shadow-sm transition';
+        document.getElementById('login-role-admin').className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition';
+      });
+      document.getElementById('login-role-admin').addEventListener('click', () => {
+        document.getElementById('form-login-admin').classList.remove('hidden');
+        document.getElementById('form-login-student').classList.add('hidden');
+        document.getElementById('login-role-admin').className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-stone-900 shadow-sm transition';
+        document.getElementById('login-role-student').className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition';
+      });
+      document.getElementById('form-login-student').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('stu-name-input').value.trim();
+        const className = document.getElementById('stu-class-input').value.trim();
+        if (!name || !className) return;
+        saveSession({ role: 'student', name, className });
+        switchTab('curriculum');
+        toast(`Chào mừng ${name} (${className})!`, 'success');
+      });
+      document.getElementById('form-login-admin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('adm-user-input').value.trim().toLowerCase();
+        const pass = document.getElementById('adm-pass-input').value;
+        if ((user === 'admin' || user === 'giaovien') && pass === 'lichsu123') {
+          saveSession({ role: 'admin', name: 'Giáo viên' });
+          switchTab('curriculum');
+          toast('Đăng nhập quyền Admin / Giáo viên thành công!', 'success');
+        } else {
+          toast('Sai tài khoản hoặc mật khẩu (mặc định: admin / lichsu123).', 'warn');
+        }
+      });
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        currentUser = null;
+        try { localStorage.removeItem(LS_KEYS.SESSION); } catch (e) {}
+        applyRoleUI();
+        toast('Đã đăng xuất.');
+      });
 
       document.getElementById('tab-curriculum').addEventListener('click', () => switchTab('curriculum'));
       document.getElementById('quick-go-models').addEventListener('click', () => switchTab('models'));
