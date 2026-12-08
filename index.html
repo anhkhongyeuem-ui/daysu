@@ -378,6 +378,22 @@
         </div>
         <div id="history-table-wrap" class="overflow-x-auto"></div>
       </div>
+
+      <!-- Admin-only: Student Login Monitoring -->
+      <div id="admin-student-monitor" class="hidden surface-card rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-stone-900">Kiểm soát Học sinh đã đăng nhập vào học</h3>
+            <p class="text-xs sm:text-sm text-stone-600">Danh sách ghi nhận các em đã đăng nhập trên thiết bị/trình duyệt này (chỉ Admin mới xem được).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="filter-student-class" type="text" placeholder="Lọc theo lớp..." class="rounded-xl border border-stone-300 px-3 py-1.5 text-xs" />
+            <button id="btn-clear-student-logins" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Xóa danh sách</button>
+          </div>
+        </div>
+        <div id="student-logins-summary" class="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2"></div>
+        <div id="student-logins-table" class="overflow-x-auto"></div>
+      </div>
     </section>
 
   </main>
@@ -603,9 +619,11 @@
       QUESTIONS: 'kntt_ls_questions_v1',
       EXAMS: 'kntt_ls_exams_v1',
       HISTORY: 'kntt_ls_history_v1',
-      SESSION: 'kntt_ls_session_v1'
+      SESSION: 'kntt_ls_session_v1',
+      STUDENT_LOGINS: 'kntt_ls_student_logins_v1'
     };
     let currentUser = null;
+    let studentLogins = loadLS(LS_KEYS.STUDENT_LOGINS, []);
 
     // --- State ---
     let questions = loadLS(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
@@ -1226,12 +1244,49 @@
       const wrap = document.getElementById('history-table-wrap');
       if (examHistory.length === 0) {
         wrap.innerHTML = '<p class="text-sm text-stone-500">Chưa có lịch sử làm bài. Hãy vào tab <strong>Thi thử</strong> để làm bài kiểm tra.</p>';
+        renderStudentLogins();
         return;
       }
       wrap.innerHTML = `
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
           <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-2">Thời gian</th><th class="py-2">Đề thi</th><th class="py-2">Khối</th><th class="py-2">Kết quả</th><th class="py-2">Điểm</th></tr></thead>
           <tbody>${examHistory.map(h => `<tr class="border-b border-stone-100"><td class="py-2 text-stone-500">${esc(h.date)}</td><td class="py-2 font-semibold">${esc(h.title)}</td><td class="py-2">${h.grade === 'ALL' ? '10–12' : 'Lớp ' + h.grade}</td><td class="py-2">${h.correct}/${h.total}</td><td class="py-2 font-bold text-amber-800">${h.score}</td></tr>`).join('')}</tbody>
+        </table>
+      `;
+      renderStudentLogins();
+    }
+
+    function recordStudentLogin(name, className) {
+      const now = new Date().toLocaleString('vi-VN');
+      const key = `${name.toLowerCase()}__${className.toLowerCase()}`;
+      const existing = studentLogins.find(s => `${s.name.toLowerCase()}__${s.className.toLowerCase()}` === key);
+      if (existing) {
+        existing.lastLogin = now;
+        existing.count = (existing.count || 1) + 1;
+      } else {
+        studentLogins.unshift({ name, className, firstLogin: now, lastLogin: now, count: 1 });
+      }
+      saveLS(LS_KEYS.STUDENT_LOGINS, studentLogins);
+    }
+
+    function renderStudentLogins() {
+      const box = document.getElementById('admin-student-monitor');
+      if (!box || !currentUser || currentUser.role !== 'admin') return;
+      box.classList.remove('hidden');
+
+      const q = (document.getElementById('filter-student-class').value || '').trim().toLowerCase();
+      const list = q ? studentLogins.filter(s => s.className.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) : studentLogins;
+
+      document.getElementById('student-logins-summary').textContent = `Tổng số học sinh đã ghi nhận: ${studentLogins.length} em (đang hiển thị: ${list.length} em)`;
+      const tbl = document.getElementById('student-logins-table');
+      if (list.length === 0) {
+        tbl.innerHTML = '<p class="text-xs text-stone-500">Chưa có học sinh nào đăng nhập vào học.</p>';
+        return;
+      }
+      tbl.innerHTML = `
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-2">STT</th><th class="py-2">Họ và tên</th><th class="py-2">Lớp</th><th class="py-2">Số lần vào</th><th class="py-2">Đăng nhập gần nhất</th></tr></thead>
+          <tbody>${list.map((s, i) => `<tr class="border-b border-stone-100"><td class="py-2 text-stone-500">${i + 1}</td><td class="py-2 font-semibold text-stone-900">${esc(s.name)}</td><td class="py-2"><span class="px-2 py-0.5 rounded-md bg-stone-100 font-semibold text-xs">${esc(s.className)}</span></td><td class="py-2 font-bold text-amber-800">${s.count || 1}</td><td class="py-2 text-stone-500">${esc(s.lastLogin)}</td></tr>`).join('')}</tbody>
         </table>
       `;
     }
@@ -1687,6 +1742,8 @@
       tabComposer.classList.toggle('hidden', !isAdmin);
       quickComposer.classList.toggle('hidden', !isAdmin);
       clearStatsBtn.classList.toggle('hidden', !isAdmin);
+      const monitorBox = document.getElementById('admin-student-monitor');
+      if (monitorBox) monitorBox.classList.toggle('hidden', !isAdmin);
       renderCurriculum();
     }
 
@@ -1731,6 +1788,7 @@
         const name = document.getElementById('stu-name-input').value.trim();
         const className = document.getElementById('stu-class-input').value.trim();
         if (!name || !className) return;
+        recordStudentLogin(name, className);
         saveSession({ role: 'student', name, className });
         switchTab('curriculum');
         toast(`Chào mừng ${name} (${className})!`, 'success');
@@ -1924,6 +1982,13 @@
       document.getElementById('btn-reset-timeline').addEventListener('click', initTimelineGame);
       document.getElementById('game-grade-select').addEventListener('change', initTimelineGame);
 
+      document.getElementById('filter-student-class').addEventListener('input', renderStudentLogins);
+      document.getElementById('btn-clear-student-logins').addEventListener('click', () => {
+        studentLogins = [];
+        saveLS(LS_KEYS.STUDENT_LOGINS, studentLogins);
+        renderStudentLogins();
+        toast('Đã xóa danh sách học sinh đăng nhập.');
+      });
       document.getElementById('btn-clear-stats').addEventListener('click', () => {
         examHistory = [];
         saveLS(LS_KEYS.HISTORY, examHistory);
