@@ -12,6 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -155,46 +156,62 @@
     </div>
   </div>
 
-  <!-- Modal: Đăng nhập -->
+  <!-- Modal: Đăng nhập bằng Google -->
   <div id="modal-login" class="hidden fixed inset-0 z-[60] bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="form-login" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200" autocomplete="off">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200">
       <div class="text-center space-y-1">
         <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-6 h-6 text-amber-700"></i></div>
         <h2 class="text-lg font-bold text-stone-900">Đăng nhập vào Lớp Sử cô Xuân</h2>
-        <p class="text-xs text-stone-500">Mỗi lần đăng nhập và quá trình học sẽ được lưu lại tự động.</p>
+        <p class="text-xs text-stone-500">Mỗi em đăng nhập bằng tài khoản Google (Gmail) của riêng mình để không ai mạo danh được.</p>
       </div>
-      <div class="grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-xl">
-        <button type="button" class="role-btn py-2 rounded-lg text-sm font-semibold bg-white shadow-sm text-stone-900" data-role="student">Học sinh</button>
-        <button type="button" class="role-btn py-2 rounded-lg text-sm font-semibold text-stone-600" data-role="teacher">Giáo viên</button>
+
+      <div id="login-step-google" class="space-y-3">
+        <button id="btn-google" type="button" class="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-800 transition disabled:opacity-60">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span id="btn-google-label">Đăng nhập bằng Google</span>
+        </button>
+        <p class="text-[11px] text-stone-500 text-center leading-relaxed">Nếu mở link từ Zalo / Facebook mà không đăng nhập được, hãy bấm “Mở bằng trình duyệt” (Chrome hoặc Safari).</p>
+        <div class="text-center pt-1"><button id="btn-show-teacher" type="button" class="text-[11px] text-stone-400 hover:text-amber-800 underline">Dành cho giáo viên</button></div>
       </div>
-      <div id="login-name-wrap">
-        <label class="block text-xs font-semibold text-stone-700 mb-1">Họ và tên</label>
-        <input id="login-name" type="text" maxlength="60" placeholder="VD: Nguyễn Văn An" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-      </div>
-      <div id="login-student-fields" class="grid grid-cols-2 gap-3">
+
+      <form id="form-teacher" class="hidden space-y-3" autocomplete="off">
         <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Khối</label>
-          <select id="login-grade" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
-            <option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Tên lớp</label>
-          <input id="login-class" type="text" maxlength="12" placeholder="VD: 10A1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-        </div>
-      </div>
-      <div id="login-teacher-fields" class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Tài khoản admin</label>
-          <input id="login-admin-user" type="text" maxlength="30" placeholder="Nhập tên tài khoản" autocomplete="off" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Tên đăng nhập</label>
+          <input id="teacher-user" type="text" autocomplete="username" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-stone-700 mb-1">Mật khẩu</label>
-          <input id="login-pin" type="password" maxlength="30" placeholder="Nhập mật khẩu" autocomplete="off" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          <input id="teacher-pass" type="password" autocomplete="current-password" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
         </div>
-      </div>
-      <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold transition">Đăng nhập</button>
-    </form>
+        <button id="btn-teacher-login" type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition disabled:opacity-60">Đăng nhập giáo viên</button>
+        <div class="text-center"><button id="btn-teacher-back" type="button" class="text-[11px] text-amber-800 underline">← Quay lại đăng nhập học sinh</button></div>
+      </form>
+
+      <form id="form-profile" class="hidden space-y-4" autocomplete="off">
+        <div class="rounded-xl bg-stone-50 border border-stone-200 px-3 py-2 text-xs text-stone-600 flex items-center justify-between gap-2">
+          <span class="truncate">Tài khoản: <b id="profile-email" class="text-stone-900"></b></span>
+          <button type="button" id="btn-profile-cancel" class="underline shrink-0 text-amber-800">Đổi tài khoản</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Họ và tên (đúng tên thật)</label>
+          <input id="login-name" type="text" maxlength="60" placeholder="VD: Nguyễn Văn An" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Khối</label>
+            <select id="login-grade" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+              <option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Tên lớp</label>
+            <input id="login-class" type="text" maxlength="12" placeholder="VD: 10A1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <p class="text-[11px] text-stone-500">Thông tin này chỉ khai một lần và gắn với Gmail của em. Nếu nhập sai, nhờ cô sửa.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold transition">Hoàn tất & vào học</button>
+      </form>
+    </div>
   </div>
 
   <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -730,14 +747,19 @@
     // =====================================================================
     // ĐĂNG NHẬP & LƯU HOẠT ĐỘNG HỌC SINH (cập nhật liên tục)
     // =====================================================================
-    const ADMIN_USER = 'admin';            // Tài khoản admin duy nhất (giáo viên)
-    const ADMIN_PASS = 'lichsu123';
+    // Giáo viên đăng nhập bằng TÊN ĐĂNG NHẬP + MẬT KHẨU (không cần Gmail).
+    // Tạo 1 lần trong Firebase Console > Authentication > Sign-in method: bật "Email/Password",
+    // rồi vào tab Users > Add user với email nội bộ dưới đây + mật khẩu tự chọn.
+    // Email nội bộ này PHẢI trùng với Firestore Rules (file firestore.rules). Học sinh không thấy nó.
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_AUTH_EMAIL = 'admin@lopsucoxuan.app';
+    // Chỉ áp dụng cho HỌC SINH: cho phép email của một miền (VD: 'truong.edu.vn'). Để '' = mọi tài khoản Google.
+    const ALLOWED_EMAIL_DOMAIN = '';
     const HEARTBEAT_MS = 10000;            // tự lưu "đang hoạt động" mỗi 10 giây
     const ONLINE_WINDOW_MS = 60000;        // coi là online nếu hoạt động trong 35 giây
     const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // quá 30 phút không hoạt động => tính là đăng nhập mới
 
     let session = null;                    // {role, id, name, className, grade, loginId}
-    let loginRole = 'student';
     let expandedStudent = null;
     let examStartedAt = 0;
     let examEndAt = 0;
@@ -822,6 +844,7 @@
       appId: '1:11368419342:web:83fe82963235d0eee0ec5f'
     };
     let cloudDb = null;
+    let fbAuth = null;
     let _cpLast = 0, _cpTimer = null;
     let _adminUnsub = [];
     const cleanObj = o => JSON.parse(JSON.stringify(o));
@@ -831,6 +854,9 @@
       try {
         if (!window.firebase || !FIREBASE_CONFIG.projectId || /DÁN/.test(FIREBASE_CONFIG.apiKey)) return;
         firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        // Đăng nhập chỉ giữ trong tab hiện tại: máy dùng chung ở trường, đóng tab là hết phiên
+        fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
         cloudDb = firebase.firestore();
         cloudDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // hàng đợi ghi khi mất mạng
       } catch (e) { cloudDb = null; console.warn('Firebase init lỗi:', e); }
@@ -862,20 +888,26 @@
       if (!cloudDb || !h) return;
       cloudDb.collection('results').doc(resultKey(h)).set(cleanObj(h)).catch(e => console.warn('cloud result', e));
     }
-    function cloudSyncMine() {
+    async function cloudSyncMine() {
       if (!cloudDb || !session || session.role !== 'student') return;
-      loadLS(LS_KEYS.HISTORY, []).filter(h => h.studentId === session.id).forEach(cloudPushResult);
+      try {
+        const rs = await cloudDb.collection('results').where('studentId', '==', session.id).get();
+        const have = new Set(); rs.forEach(d => have.add(d.id));
+        loadLS(LS_KEYS.HISTORY, []).filter(h => h.studentId === session.id && !have.has(resultKey(h))).forEach(cloudPushResult);
+      } catch (e) { console.warn('cloud sync', e); }
     }
 
-    // Trước khi đăng nhập: kéo hồ sơ + điểm cũ của học sinh từ mây về (đổi máy vẫn giữ lịch sử)
+    // Sau khi đăng nhập Google: kéo hồ sơ + điểm cũ của học sinh từ mây về (đổi máy vẫn giữ lịch sử)
+    // Trả về { ok, data } — data = hồ sơ trên mây (null nếu em chưa đăng ký)
     async function cloudPullStudent(id) {
-      if (!cloudDb) return;
-      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000));
+      if (!cloudDb) return { ok: false };
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000));
       try {
         const snap = await Promise.race([cloudDb.collection('students').doc(id).get(), timeout]);
-        if (snap.exists) {
-          const all = loadObj(LS_KEYS.STUDENTS, {}), c = snap.data(), l = all[id];
-          if (!l || (c.loginCount || 0) >= (l.loginCount || 0)) { all[id] = c; localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(all)); }
+        const data = snap.exists ? snap.data() : null;
+        if (data) {
+          const all = loadObj(LS_KEYS.STUDENTS, {}), l = all[id];
+          if (!l || (data.loginCount || 0) >= (l.loginCount || 0)) { all[id] = data; localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(all)); }
         }
         const rs = await Promise.race([cloudDb.collection('results').where('studentId', '==', id).get(), timeout]);
         const cur = loadLS(LS_KEYS.HISTORY, []);
@@ -884,7 +916,8 @@
         cur.sort((a, b) => b.ts - a.ts);
         localStorage.setItem(LS_KEYS.HISTORY, JSON.stringify(cur));
         examHistory = cur;
-      } catch (e) { console.warn('cloud pull', e); }
+        return { ok: true, data };
+      } catch (e) { console.warn('cloud pull', e); return { ok: false, error: e }; }
     }
 
     // Admin: lắng nghe thời gian thực — học sinh vừa đăng nhập / nộp bài là thấy ngay
@@ -932,13 +965,14 @@
 
     // --- Tạo bản ghi cho MỖI lần đăng nhập ---
     function startStudentLogin(profile) {
-      const id = makeStudentId(profile.name, profile.className);
+      const id = profile.uid;            // ID học sinh = uid của tài khoản Google (không thể giả)
       const all = loadObj(LS_KEYS.STUDENTS, {});
       const now = Date.now();
       const st = all[id] || { id, firstLogin: now, loginCount: 0, logins: [], activity: [], totalSeconds: 0 };
       st.name = profile.name;
       st.className = profile.className;
       st.grade = profile.grade;
+      st.email = profile.email;
       st.loginCount = (st.loginCount || 0) + 1;
       st.lastLogin = now;
       st.lastActive = now;
@@ -949,7 +983,7 @@
       pushAct(st, 'login', 'Đăng nhập lần thứ ' + st.loginCount);
       all[id] = st;
       saveLS(LS_KEYS.STUDENTS, all);
-      session = { role: 'student', id, name: st.name, className: st.className, grade: st.grade, loginId };
+      session = { role: 'student', id, name: st.name, className: st.className, grade: st.grade, email: st.email, loginId };
       saveLS(LS_KEYS.SESSION, session);
       cloudPushStudent(true);
     }
@@ -971,25 +1005,6 @@
       touchSession(st => pushAct(st, type, detail));
     }
 
-    function restoreSession() {
-      // Giáo viên: chỉ giữ trong tab hiện tại (đóng tab là phải nhập lại mã)
-      try {
-        const t = JSON.parse(sessionStorage.getItem(LS_KEYS.SESSION) || 'null');
-        if (t && t.role === 'teacher') { session = t; return true; }
-      } catch (e) {}
-      const saved = loadObj(LS_KEYS.SESSION, null);
-      if (saved && saved.role === 'student') {
-        const st = loadObj(LS_KEYS.STUDENTS, {})[saved.id];
-        if (st) {
-          const lg = (st.logins || []).find(l => l.id === saved.loginId);
-          if (lg && Date.now() - lg.lastSeen <= SESSION_TIMEOUT_MS) { session = saved; touchSession(); return true; }
-          startStudentLogin({ name: st.name, className: st.className, grade: st.grade }); // phiên cũ hết hạn => đăng nhập mới
-          return true;
-        }
-      }
-      return false;
-    }
-
     function doLogout() {
       if (session && session.role === 'student') {
         const sid = session.loginId;
@@ -1001,8 +1016,15 @@
         });
         cloudPushStudent(true);
       }
+      const wasTeacher = session && session.role === 'teacher';
       session = null;
       try { localStorage.removeItem(LS_KEYS.SESSION); sessionStorage.removeItem(LS_KEYS.SESSION); } catch (e) {}
+      if (wasTeacher) {   // máy dùng chung: xóa dữ liệu cả lớp đã tải về máy
+        try { localStorage.removeItem(LS_KEYS.STUDENTS); localStorage.removeItem(LS_KEYS.HISTORY); } catch (e) {}
+        examHistory = [];
+        _adminUnsub.forEach(u => { try { u(); } catch (e) {} }); _adminUnsub = [];
+      }
+      if (fbAuth) fbAuth.signOut().catch(() => {});
       if (examTimerId) clearInterval(examTimerId);
       activeExam = null;
       document.getElementById('exam-lobby').classList.remove('hidden');
@@ -1010,23 +1032,11 @@
       showLogin();
     }
 
-    function setLoginRole(role) {
-      loginRole = role;
-      document.querySelectorAll('.role-btn').forEach(b => {
-        const on = b.getAttribute('data-role') === role;
-        b.className = 'role-btn py-2 rounded-lg text-sm font-semibold ' + (on ? 'bg-white shadow-sm text-stone-900' : 'text-stone-600');
-      });
-      document.getElementById('login-student-fields').classList.toggle('hidden', role !== 'student');
-      document.getElementById('login-teacher-fields').classList.toggle('hidden', role !== 'teacher');
-      document.getElementById('login-name-wrap').classList.toggle('hidden', role === 'teacher');
-    }
-
     // Hiện màn hình chào mừng trước; bấm "Vào lớp học" mới sang form đăng nhập
     function showLogin() {
       document.getElementById('user-chip').classList.add('hidden');
       document.getElementById('modal-login').classList.add('hidden');
-      document.getElementById('login-pin').value = '';
-      document.getElementById('login-admin-user').value = '';
+      showGoogleStep();
       document.getElementById('welcome-screen').classList.remove('hidden', 'leaving');
       setTimeout(() => { const b = document.getElementById('btn-enter-class'); if (b) b.focus(); }, 60);
     }
@@ -1037,8 +1047,8 @@
       document.getElementById('modal-login').classList.remove('hidden');
       setTimeout(() => {
         w.classList.add('hidden');
-        const n = document.getElementById('login-name');
-        if (n) n.focus();
+        const g = document.getElementById('btn-google');
+        if (g) g.focus();
       }, 450);
     }
 
@@ -1147,11 +1157,11 @@
     }
     function exportLoginsCSV() {
       const all = Object.values(loadObj(LS_KEYS.STUDENTS, {}));
-      const rows = [['Họ tên', 'Lớp', 'Khối', 'Lần đăng nhập thứ', 'Thời điểm đăng nhập', 'Hoạt động cuối', 'Thời lượng phiên (phút)', 'Thiết bị']];
+      const rows = [['Họ tên', 'Email', 'Lớp', 'Khối', 'Lần đăng nhập thứ', 'Thời điểm đăng nhập', 'Hoạt động cuối', 'Thời lượng phiên (phút)', 'Thiết bị']];
       all.forEach(st => {
         const n = (st.logins || []).length;
         (st.logins || []).forEach((l, i) => {
-          rows.push([st.name, st.className, st.grade, (st.loginCount || n) - (n - 1 - i), fmtDate(l.at), fmtDate(l.lastSeen), Math.round((l.durationSec || 0) / 60), l.device || '']);
+          rows.push([st.name, st.email || '', st.className, st.grade, (st.loginCount || n) - (n - 1 - i), fmtDate(l.at), fmtDate(l.lastSeen), Math.round((l.durationSec || 0) / 60), l.device || '']);
         });
       });
       downloadCSV('nhat-ky-dang-nhap.csv', rows);
@@ -1194,7 +1204,7 @@
         if (online && st.currentExam) status += `<div class="text-[11px] text-amber-800">Đang thi: ${esc(st.currentExam.title)} (${st.currentExam.answered}/${st.currentExam.total})</div>`;
         const open = expandedStudent === st.id;
         html += `<tr class="border-b border-stone-100 hover:bg-amber-50/50 cursor-pointer" data-sid="${esc(st.id)}">
-          <td class="py-2 font-semibold">${open ? '▾' : '▸'} ${esc(st.name)}</td><td class="py-2">${esc(st.className)}</td>
+          <td class="py-2 font-semibold">${open ? '▾' : '▸'} ${esc(st.name)}${st.email ? `<div class="text-[11px] font-normal text-stone-500 ml-4">${esc(st.email)}</div>` : ''}</td><td class="py-2">${esc(st.className)}</td>
           <td class="py-2">${st.loginCount || 0}</td><td class="py-2 text-stone-500">${esc(fmtDate(st.lastLogin))}</td>
           <td class="py-2">${status}</td><td class="py-2">${esc(fmtDuration(st.totalSeconds))}</td>
           <td class="py-2">${mine.length}</td><td class="py-2 font-bold text-amber-800">${avg}</td></tr>`;
@@ -1228,35 +1238,174 @@
       renderTeacherPanel();
     }
 
+    // =====================================================================
+    // ĐĂNG NHẬP GOOGLE (Firebase Authentication)
+    // Danh tính do Google/Firebase xác nhận, mã nguồn không thể tự "nhận mình là bạn khác".
+    // Quyền đọc/ghi thật sự nằm ở Firestore Rules (xem firestore.rules).
+    // =====================================================================
+    let _authBusy = false;
+    let _interactiveLogin = false;
+    let _pendingUser = null;
+
+    const isAdminUser = u => !!u && String(u.email || '').toLowerCase() === ADMIN_AUTH_EMAIL &&
+      (u.providerData || []).some(p => p.providerId === 'password');
+
+    function showGoogleStep() {
+      _pendingUser = null;
+      document.getElementById('login-step-google').classList.remove('hidden');
+      document.getElementById('form-profile').classList.add('hidden');
+      document.getElementById('form-teacher').classList.add('hidden');
+      const b = document.getElementById('btn-google'); if (b) b.disabled = false;
+      const tb = document.getElementById('btn-teacher-login'); if (tb) tb.disabled = false;
+    }
+    function showProfileStep(user) {
+      _pendingUser = user;
+      document.getElementById('login-step-google').classList.add('hidden');
+      document.getElementById('form-profile').classList.remove('hidden');
+      document.getElementById('profile-email').textContent = user.email;
+      const n = document.getElementById('login-name');
+      if (n) { n.value = ''; setTimeout(() => n.focus(), 50); }
+      const md = document.getElementById('modal-login');
+      if (md.classList.contains('hidden')) {   // đang ở màn chào mừng
+        document.getElementById('welcome-screen').classList.add('hidden');
+        md.classList.remove('hidden');
+      }
+    }
+
+    async function googleSignIn() {
+      if (!fbAuth) { toast('Chưa kết nối được Firebase. Hãy tải lại trang.', 'warn'); return; }
+      const btn = document.getElementById('btn-google');
+      btn.disabled = true;
+      _interactiveLogin = true;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });   // luôn cho chọn tài khoản, tránh dùng nhầm Gmail của bạn
+        await fbAuth.signInWithPopup(provider);
+      } catch (e) {
+        _interactiveLogin = false;
+        btn.disabled = false;
+        const code = e && e.code;
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+        if (code === 'auth/popup-blocked') toast('Trình duyệt đang chặn cửa sổ đăng nhập. Hãy cho phép pop-up rồi thử lại.', 'warn');
+        else if (code === 'auth/unauthorized-domain') toast('Tên miền trang web chưa được thêm vào Firebase (Authorized domains).', 'warn');
+        else if (code === 'auth/operation-not-allowed') toast('Chưa bật đăng nhập Google trong Firebase Authentication.', 'warn');
+        else toast('Đăng nhập Google không thành công. Nếu đang mở trong Zalo/Facebook, hãy mở bằng Chrome hoặc Safari.', 'warn');
+        console.warn('google signin', e);
+      }
+    }
+
+    async function teacherSignIn(e) {
+      e.preventDefault();
+      if (!fbAuth) { toast('Chưa kết nối được Firebase. Hãy tải lại trang.', 'warn'); return; }
+      const u = document.getElementById('teacher-user').value.trim().toLowerCase();
+      const pw = document.getElementById('teacher-pass').value;
+      if (u !== ADMIN_USERNAME.toLowerCase() || !pw) { toast('Sai tên đăng nhập hoặc mật khẩu.', 'warn'); return; }
+      const btn = document.getElementById('btn-teacher-login');
+      btn.disabled = true;
+      _interactiveLogin = true;
+      try {
+        await fbAuth.signInWithEmailAndPassword(ADMIN_AUTH_EMAIL, pw);
+        document.getElementById('teacher-pass').value = '';
+      } catch (err) {
+        _interactiveLogin = false;
+        btn.disabled = false;
+        const code = err && err.code;
+        if (code === 'auth/operation-not-allowed') toast('Chưa bật đăng nhập Email/Password trong Firebase Authentication.', 'warn');
+        else if (code === 'auth/too-many-requests') toast('Nhập sai quá nhiều lần. Hãy đợi vài phút rồi thử lại.', 'warn');
+        else if (code === 'auth/network-request-failed') toast('Mất kết nối mạng. Hãy thử lại.', 'warn');
+        else toast('Sai tên đăng nhập hoặc mật khẩu.', 'warn');
+        console.warn('teacher signin', err);
+      }
+    }
+
+    async function handleAuthUser(user) {
+      if (_authBusy) return;
+      if (!user) { if (!session) showLogin(); return; }
+      _authBusy = true;
+      const interactive = _interactiveLogin;
+      _interactiveLogin = false;
+      try {
+        const email = String(user.email || '').toLowerCase();
+        const admin = isAdminUser(user);
+
+        // Giáo viên (đăng nhập bằng mật khẩu, không cần Gmail)
+        if (admin) {
+          session = { role: 'teacher', name: 'Giáo viên' };
+          applySessionUI();
+          if (interactive) { switchTab('curriculum'); toast('Xin chào cô!', 'success'); }
+          return;
+        }
+
+        // Học sinh: giới hạn theo miền email của trường (nếu có cấu hình)
+        if (ALLOWED_EMAIL_DOMAIN && !email.endsWith('@' + ALLOWED_EMAIL_DOMAIN.toLowerCase())) {
+          toast('Chỉ tài khoản @' + ALLOWED_EMAIL_DOMAIN + ' mới được vào lớp.', 'warn');
+          await fbAuth.signOut(); showLogin(); return;
+        }
+        if (!user.emailVerified) {
+          toast('Email của tài khoản này chưa được Google xác minh.', 'warn');
+          await fbAuth.signOut(); showLogin(); return;
+        }
+
+        // Học sinh: lấy hồ sơ đã khai từ mây
+        const pulled = await cloudPullStudent(user.uid);
+        let prof = pulled.data;
+        if (!pulled.ok) {                                   // mất mạng: dùng hồ sơ đã lưu trên máy (nếu có)
+          const local = loadObj(LS_KEYS.STUDENTS, {})[user.uid];
+          if (local && local.name) prof = local;
+          else { toast('Không tải được hồ sơ. Kiểm tra mạng hoặc quyền (Rules) trong Firestore.', 'warn'); showGoogleStep(); return; }
+        }
+        if (!prof || !prof.name || !prof.className) { showProfileStep(user); return; }   // lần đầu: khai họ tên, lớp
+
+        // Tiếp tục phiên cũ nếu còn hạn (reload trang), ngược lại ghi nhận đăng nhập mới
+        const saved = loadObj(LS_KEYS.SESSION, null);
+        const st = loadObj(LS_KEYS.STUDENTS, {})[user.uid];
+        const lg = saved && saved.id === user.uid && st ? (st.logins || []).find(l => l.id === saved.loginId) : null;
+        if (lg && Date.now() - lg.lastSeen <= SESSION_TIMEOUT_MS) { session = saved; touchSession(); }
+        else startStudentLogin({ uid: user.uid, email, name: prof.name, className: prof.className, grade: prof.grade });
+        applySessionUI();
+        if (interactive) { switchTab('curriculum'); toast('Xin chào ' + session.name + '!', 'success'); }
+      } finally { _authBusy = false; }
+    }
+
+    async function submitProfile(e) {
+      e.preventDefault();
+      const user = _pendingUser || (fbAuth && fbAuth.currentUser);
+      if (!user) { showGoogleStep(); return; }
+      const name = document.getElementById('login-name').value.trim().replace(/\s+/g, ' ');
+      const className = document.getElementById('login-class').value.trim().toUpperCase();
+      const grade = document.getElementById('login-grade').value;
+      if (name.length < 2) { toast('Vui lòng nhập họ và tên.', 'warn'); return; }
+      if (!className) { toast('Vui lòng nhập tên lớp.', 'warn'); return; }
+      const btn = e.submitter; if (btn) btn.disabled = true;
+      const email = String(user.email || '').toLowerCase();
+      try {
+        // Tạo hồ sơ trên mây trước; Rules chỉ cho phép đúng chủ tài khoản tạo hồ sơ của mình
+        await cloudDb.collection('students').doc(user.uid).set({ id: user.uid, name, className, grade, email, firstLogin: Date.now(), loginCount: 0 });
+        startStudentLogin({ uid: user.uid, email, name, className, grade });
+        applySessionUI();
+        switchTab('curriculum');
+        toast('Xin chào ' + name + '!', 'success');
+      } catch (err) {
+        console.warn('profile', err);
+        toast(err && err.code === 'permission-denied' ? 'Không lưu được hồ sơ: hồ sơ này đã tồn tại hoặc Rules chưa cấu hình đúng.' : 'Không lưu được hồ sơ. Kiểm tra mạng rồi thử lại.', 'warn');
+      } finally { if (btn) btn.disabled = false; }
+    }
+
     function initAuth() {
       cloudInit();
       buildDrum();
       document.getElementById('btn-enter-class').addEventListener('click', enterLogin);
-      document.querySelectorAll('.role-btn').forEach(b => b.addEventListener('click', () => setLoginRole(b.getAttribute('data-role'))));
 
-      document.getElementById('form-login').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        let name = document.getElementById('login-name').value.trim().replace(/\s+/g, ' ');
-        if (loginRole === 'teacher') {
-          const u = document.getElementById('login-admin-user').value.trim();
-          const pw = document.getElementById('login-pin').value;
-          if (u !== ADMIN_USER || pw !== ADMIN_PASS) { toast('Tài khoản hoặc mật khẩu không đúng.', 'warn'); return; }
-          name = ADMIN_USER;
-          session = { role: 'teacher', name };
-          try { sessionStorage.setItem(LS_KEYS.SESSION, JSON.stringify(session)); } catch (err) {}
-        } else {
-          if (name.length < 2) { toast('Vui lòng nhập họ và tên.', 'warn'); return; }
-          const className = document.getElementById('login-class').value.trim().toUpperCase();
-          if (!className) { toast('Vui lòng nhập tên lớp.', 'warn'); return; }
-          const btn = e.submitter;
-          if (btn) btn.disabled = true;
-          try { await cloudPullStudent(makeStudentId(name, className)); } finally { if (btn) btn.disabled = false; }
-          startStudentLogin({ name, className, grade: document.getElementById('login-grade').value });
-        }
-        applySessionUI();
-        switchTab('curriculum');
-        toast('Xin chào ' + name + '!', 'success');
+      document.getElementById('btn-google').addEventListener('click', googleSignIn);
+      document.getElementById('btn-profile-cancel').addEventListener('click', () => { if (fbAuth) fbAuth.signOut().catch(() => {}); showGoogleStep(); });
+      document.getElementById('form-profile').addEventListener('submit', submitProfile);
+      document.getElementById('form-teacher').addEventListener('submit', teacherSignIn);
+      document.getElementById('btn-show-teacher').addEventListener('click', () => {
+        document.getElementById('login-step-google').classList.add('hidden');
+        document.getElementById('form-teacher').classList.remove('hidden');
+        setTimeout(() => document.getElementById('teacher-user').focus(), 50);
       });
+      document.getElementById('btn-teacher-back').addEventListener('click', showGoogleStep);
 
       document.getElementById('btn-logout').addEventListener('click', doLogout);
       document.getElementById('btn-export-logins').addEventListener('click', exportLoginsCSV);
@@ -1278,7 +1427,12 @@
         if (e.key === LS_KEYS.STUDENTS || e.key === LS_KEYS.HISTORY) liveRefreshAnalytics();
       });
 
-      if (restoreSession()) applySessionUI(); else showLogin();
+      if (!fbAuth) {
+        showLogin();
+        toast('Không kết nối được hệ thống đăng nhập Google. Hãy tải lại trang.', 'warn');
+      } else {
+        fbAuth.onAuthStateChanged(handleAuthUser);
+      }
     }
 
     function esc(s) {
