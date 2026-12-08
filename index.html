@@ -383,8 +383,11 @@
       <div id="admin-student-monitor" class="hidden surface-card rounded-2xl p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-lg font-bold text-stone-900">Kiểm soát Học sinh đã đăng nhập vào học</h3>
-            <p class="text-xs sm:text-sm text-stone-600">Danh sách ghi nhận các em đã đăng nhập trên thiết bị/trình duyệt này (chỉ Admin mới xem được).</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-lg font-bold text-stone-900">Kiểm soát Học sinh đã đăng nhập vào học</h3>
+              <span id="student-live-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">● Tự động cập nhật</span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-600">Danh sách liên tục cập nhật theo thời gian thực (chỉ Admin mới xem được).</p>
           </div>
           <div class="flex items-center gap-2">
             <input id="filter-student-class" type="text" placeholder="Lọc theo lớp..." class="rounded-xl border border-stone-300 px-3 py-1.5 text-xs" />
@@ -624,6 +627,8 @@
     };
     let currentUser = null;
     let studentLogins = loadLS(LS_KEYS.STUDENT_LOGINS, []);
+    let studentMonitorTimerId = null;
+    const studentSyncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('kntt_ls_student_sync') : null;
 
     // --- State ---
     let questions = loadLS(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
@@ -1268,6 +1273,9 @@
         studentLogins.unshift({ name, className, firstLogin: now, lastLogin: now, count: 1 });
       }
       saveLS(LS_KEYS.STUDENT_LOGINS, studentLogins);
+      if (studentSyncChannel) {
+        try { studentSyncChannel.postMessage({ type: 'STUDENT_LOGIN_UPDATED', data: studentLogins }); } catch (e) {}
+      }
     }
 
     function renderStudentLogins() {
@@ -1279,7 +1287,8 @@
       const q = (document.getElementById('filter-student-class').value || '').trim().toLowerCase();
       const list = q ? studentLogins.filter(s => s.className.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) : studentLogins;
 
-      document.getElementById('student-logins-summary').textContent = `Tổng số học sinh đã ghi nhận: ${studentLogins.length} em (đang hiển thị: ${list.length} em)`;
+      const syncTime = new Date().toLocaleTimeString('vi-VN');
+      document.getElementById('student-logins-summary').textContent = `Tổng số học sinh đã ghi nhận: ${studentLogins.length} em (đang hiển thị: ${list.length} em) • Cập nhật lúc ${syncTime}`;
       const tbl = document.getElementById('student-logins-table');
       if (list.length === 0) {
         tbl.innerHTML = '<p class="text-xs text-stone-500">Chưa có học sinh nào đăng nhập vào học.</p>';
@@ -1746,7 +1755,15 @@
       clearStatsBtn.classList.toggle('hidden', !isAdmin);
       const monitorBox = document.getElementById('admin-student-monitor');
       if (monitorBox) monitorBox.classList.toggle('hidden', !isAdmin);
-      if (isAdmin) renderStudentLogins();
+      if (studentMonitorTimerId) { clearInterval(studentMonitorTimerId); studentMonitorTimerId = null; }
+      if (isAdmin) {
+        renderStudentLogins();
+        studentMonitorTimerId = setInterval(() => {
+          if (currentUser && currentUser.role === 'admin') {
+            renderStudentLogins();
+          }
+        }, 2000);
+      }
       renderCurriculum();
     }
 
@@ -1987,6 +2004,11 @@
 
       document.getElementById('filter-student-class').addEventListener('input', renderStudentLogins);
       window.addEventListener('storage', (e) => { if (e.key === LS_KEYS.STUDENT_LOGINS) renderStudentLogins(); });
+      if (studentSyncChannel) {
+        studentSyncChannel.addEventListener('message', (e) => {
+          if (e.data && e.data.type === 'STUDENT_LOGIN_UPDATED') renderStudentLogins();
+        });
+      }
       document.getElementById('btn-clear-student-logins').addEventListener('click', () => {
         studentLogins = [];
         saveLS(LS_KEYS.STUDENT_LOGINS, studentLogins);
